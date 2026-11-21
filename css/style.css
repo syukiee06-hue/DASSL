@@ -183,6 +183,25 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .lightbox-count { position: absolute; right: 0; bottom: 13px; left: 0; color: rgba(255,255,255,.65); font-size: .75rem; text-align: center; }
 body.lightbox-open { overflow: hidden; }
 
+.privacy-dialog { width: min(780px, calc(100% - 32px)); max-width: none; max-height: min(900px, calc(100dvh - 40px)); padding: 0; overflow: hidden; border: 0; color: var(--ink); background: var(--white); box-shadow: 0 24px 80px rgba(0,0,0,.32); }
+.privacy-dialog::backdrop { background: rgba(7,17,29,.76); backdrop-filter: blur(3px); }
+.privacy-dialog[open] { display: flex; flex-direction: column; }
+.privacy-dialog-shell { min-height: 0; display: flex; flex: 1; flex-direction: column; }
+.privacy-dialog-header { padding: 24px 30px 19px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); background: var(--cream); }
+.privacy-dialog-header .eyebrow { margin-bottom: 7px; }
+.privacy-dialog-header h2 { margin: 0; color: var(--navy); font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.25; }
+.privacy-dialog-close { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; color: var(--navy); background: var(--white); font-size: 1.65rem; line-height: 1; cursor: pointer; }
+.privacy-dialog-close:hover { border-color: var(--gold); background: var(--gold); }
+.privacy-dialog-body { min-height: 0; padding: 26px 30px; overflow-y: auto; overscroll-behavior: contain; }
+.privacy-dialog-body h3 { margin: 22px 0 8px; color: var(--navy); font-size: 1.2rem; }
+.privacy-dialog-body h3:first-child { margin-top: 0; }
+.privacy-dialog-body p, .privacy-dialog-body li { color: var(--muted); font-size: .88rem; }
+.privacy-dialog-body p { margin-bottom: 12px; }
+.privacy-dialog-body ul { margin: 0 0 14px; padding-left: 24px; }
+.privacy-dialog-body strong { color: var(--navy); }
+.privacy-dialog-footer { padding: 16px 30px; display: flex; justify-content: flex-end; border-top: 1px solid var(--line); background: var(--white); }
+.privacy-dialog-footer form { margin: 0; }
+
 .about-intro { grid-template-columns: 1.2fr .8fr; }
 .about-note { padding: 38px; border-left: 3px solid var(--gold); background: var(--white); box-shadow: 0 13px 35px rgba(20,36,58,.06); }
 .about-note > span { color: var(--gold-dark); font-size: 1.5rem; }
@@ -301,6 +320,10 @@ body.lightbox-open { overflow: hidden; }
   .lightbox-prev { left: 2px; }
   .lightbox-next { right: 2px; }
   .lightbox-close { right: 9px; }
+  .privacy-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 24px); }
+  .privacy-dialog-header { padding: 20px 20px 16px; }
+  .privacy-dialog-body { padding: 22px 20px; }
+  .privacy-dialog-footer { padding: 14px 20px; }
   .history-panel { padding: 28px 24px; }
   .belief-grid { grid-template-columns: 1fr; gap: 12px; }
   .belief-card { min-height: 0; padding: 22px 24px; }

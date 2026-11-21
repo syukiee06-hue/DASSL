@@ -1,6 +1,27 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  const privacyDialog = document.querySelector("#privacy-policy-dialog");
+  if (privacyDialog instanceof HTMLDialogElement) {
+    const dismissalKey = "dassl-privacy-policy-dismissed";
+    let dismissedThisSession = false;
+    try {
+      dismissedThisSession = window.sessionStorage.getItem(dismissalKey) === "true";
+    } catch (error) {
+      console.warn("Could not read the privacy policy dismissal state.", error);
+    }
+
+    privacyDialog.addEventListener("close", () => {
+      try {
+        window.sessionStorage.setItem(dismissalKey, "true");
+      } catch (error) {
+        console.warn("Could not save the privacy policy dismissal state.", error);
+      }
+    });
+
+    if (!dismissedThisSession) privacyDialog.showModal();
+  }
+
   const menuToggle = document.querySelector(".menu-toggle");
   const navigation = document.querySelector(".primary-nav");
 
