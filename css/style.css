@@ -187,6 +187,12 @@ body.lightbox-open { overflow: hidden; }
 .about-note > span { color: var(--gold-dark); font-size: 1.5rem; }
 .about-note p { margin: 18px 0; color: var(--navy); font-family: var(--serif); font-size: 1.5rem; line-height: 1.55; }
 .about-note cite { color: var(--muted); font-size: .76rem; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.president-card { width: min(820px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
+.president-card > img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 35%; }
+.president-info { padding: clamp(28px, 5vw, 52px); align-self: center; }
+.president-info h3 { margin: 0 0 20px; color: var(--navy); font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.president-info a { display: block; width: fit-content; margin-top: 12px; color: var(--navy); font-weight: 600; }
+.president-info a:hover { color: var(--gold-dark); }
 .history-panel { width: min(820px, 100%); margin: 0 auto; padding: 37px 43px; border: 1px solid var(--line); background: var(--cream); color: #5f6469; }
 .history-panel p:last-child { margin-bottom: 0; }
 .community-history { display: grid; gap: 14px; }
@@ -278,6 +284,8 @@ body.lightbox-open { overflow: hidden; }
   .sandawa-feature-card { grid-template-columns: 1fr; }
   .sandawa-feature-card > img { min-height: 0; height: 260px; }
   .sandawa-feature-actions { align-items: stretch; flex-direction: column; }
+  .president-card { grid-template-columns: 1fr; }
+  .president-card > img { min-height: 0; height: 320px; }
   .sandawa-map { margin-top: 24px; }
   .sandawa-map iframe { height: 300px; }
   .values-grid { grid-template-columns: 1fr; gap: 14px; }
