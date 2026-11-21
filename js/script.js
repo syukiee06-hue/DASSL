@@ -1,6 +1,19 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".messenger-direct-form").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const messageInput = form.querySelector(".messenger-direct-input");
+      const message = messageInput instanceof HTMLInputElement
+        ? messageInput.value.trim()
+        : "";
+      const messengerUrl = "https://m.me/61572726751216";
+      const separator = message ? "?text=" : "";
+      window.open(messengerUrl + separator + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+      if (messageInput instanceof HTMLInputElement) messageInput.value = "";
+    });
+  });
   const privacyDialog = document.querySelector("#privacy-policy-dialog");
   if (privacyDialog instanceof HTMLDialogElement) {
     const dismissalKey = "dassl-privacy-policy-dismissed";
