@@ -139,6 +139,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .maps-route-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .maps-route-footer { padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .maps-route-card-spaced { margin-top: 28px; }
+.route-map[hidden] { display: none; }
 .maps-route-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .maps-route-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; color: var(--navy); background: var(--white); font-size: .76rem; font-weight: 700; cursor: pointer; }
 .maps-route-button:hover, .maps-route-button.is-active { border-color: var(--navy); color: var(--white); background: var(--navy); }
