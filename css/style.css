@@ -130,6 +130,18 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .location-info strong { color: var(--navy); }
 .location-info iframe { width: 100%; height: 220px; margin-top: 9px; border: 0; }
 .location-info a { width: fit-content; margin-top: 8px; color: var(--navy); font-weight: 600; }
+.maps-page-button { margin-top: 12px; }
+.maps-route-card { width: min(1050px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
+.maps-route-header { padding: 24px 28px 18px; border-bottom: 1px solid var(--line); }
+.maps-route-header h2 { margin: 0 0 6px; color: var(--navy); font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.maps-route-header p { margin: 0; color: var(--muted); }
+.maps-route-frame { position: relative; height: 0; padding-bottom: 62.5%; overflow: hidden; }
+.maps-route-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.maps-route-footer { padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.maps-route-card-spaced { margin-top: 28px; }
+.maps-route-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.maps-route-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; color: var(--navy); background: var(--white); font-size: .76rem; font-weight: 700; cursor: pointer; }
+.maps-route-button:hover, .maps-route-button.is-active { border-color: var(--navy); color: var(--white); background: var(--navy); }
 
 .gallery-filters { width: min(1100px, 100%); margin: -10px auto 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .filter-button { padding: 9px 16px; border: 1px solid #e8e4da; border-radius: 30px; color: #5e6369; background: transparent; font-size: .75rem; font-weight: 600; cursor: pointer; transition: color .2s ease, background .2s ease, border .2s ease; }
@@ -333,6 +345,11 @@ body.lightbox-open { overflow: hidden; }
   .page-hero h1 { font-size: 2.8rem; }
   .church-grid { grid-template-columns: 1fr; gap: 18px; }
   .church-card > img { height: 220px; }
+  .maps-route-header { padding: 20px 20px 16px; }
+  .maps-route-frame { padding-bottom: 75%; }
+  .maps-route-footer { align-items: flex-start; flex-direction: column; padding: 14px 20px 18px; }
+  .maps-route-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+  .maps-route-button { width: 100%; padding: 8px 10px; }
   .gallery-filters { justify-content: flex-start; }
   .filter-button { padding: 8px 12px; font-size: .7rem; }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 9px; }
