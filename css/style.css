@@ -195,6 +195,8 @@ body.lightbox-open { overflow: hidden; }
 .footer-column h3 { margin: 0 0 8px; color: #e7d18b; font-family: var(--sans); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .footer-column a { color: rgba(255,255,255,.7); font-size: .78rem; transition: color .2s ease; }
 .footer-column a:hover { color: var(--gold); }
+.footer-column .social-link { display: inline-flex; align-items: center; gap: 9px; }
+.facebook-icon { width: 21px; height: 21px; flex: 0 0 21px; }
 .footer-column p { margin: 0; }
 .footer-column p span { display: block; color: rgba(255,255,255,.75); }
 .footer-clock [data-ph-time] { color: var(--white); font-size: .9rem; font-variant-numeric: tabular-nums; }
