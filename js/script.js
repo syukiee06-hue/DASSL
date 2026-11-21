@@ -112,7 +112,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    const requestedAlbum = document.querySelector(window.location.hash);
+    const requestedAlbum = window.location.hash
+      ? document.getElementById(window.location.hash.slice(1))
+      : null;
     if (requestedAlbum && requestedAlbum.matches(".gallery-album-view")) {
       showAlbum(requestedAlbum, false);
     }
@@ -137,6 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
       activeIndex = (index + activeItems.length) % activeItems.length;
       const item = activeItems[activeIndex];
       const image = item.querySelector("img");
+      const itemCaption = item.querySelector("span").textContent;
+      caption.textContent = itemCaption;
       lightboxVideo.pause();
       lightboxVideo.removeAttribute("src");
       lightboxVideo.load();
@@ -144,13 +148,20 @@ document.addEventListener("DOMContentLoaded", () => {
         lightboxImage.hidden = true;
         lightboxVideo.hidden = false;
         lightboxVideo.src = item.dataset.video;
+        const playback = lightboxVideo.play();
+        if (playback) {
+          playback.catch(() => {
+            if (activeItems[activeIndex] === item) {
+              caption.textContent = `${itemCaption} — Press play to start the video.`;
+            }
+          });
+        }
       } else {
         lightboxVideo.hidden = true;
         lightboxImage.hidden = false;
         lightboxImage.src = item.dataset.full || image.src;
         lightboxImage.alt = image.alt;
       }
-      caption.textContent = item.querySelector("span").textContent;
       counter.textContent = `${activeIndex + 1} / ${activeItems.length}`;
     };
     const openLightbox = (item) => {
