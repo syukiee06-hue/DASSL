@@ -71,6 +71,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .featured-video-link { margin: 0; padding: 14px 18px; background: var(--white); }
 .featured-video-link .text-link { margin: 0; }
+.updates-section { background: var(--cream); }
+.facebook-updates { width: min(500px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
+.facebook-updates iframe { display: block; width: 100%; max-width: 500px; height: 650px; border: 0; }
+.updates-fallback { margin: 0; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--white); }
+.updates-fallback .text-link { margin: 0; }
 .content-grid { width: min(1100px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 90px; align-items: center; }
 .section-copy h2, .section-heading h2, .visitor-content h2 { margin-bottom: 21px; color: var(--navy); font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.2; letter-spacing: -.025em; }
 .section-copy p:not(.eyebrow) { color: #666b70; }
