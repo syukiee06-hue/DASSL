@@ -57,11 +57,11 @@
           <iframe
             id="church-route-map"
             class="route-map is-active"
-            title="Google Maps route from Tudaya to Igpit"
+            title="Google Map view"
             referrerpolicy="strict-origin-when-cross-origin"
             loading="lazy"
             allowfullscreen
-            src="https://maps.google.com/maps?saddr=6.959868339825169%2C125.34663833426552&amp;daddr=6.977864%2C125.389083&amp;directionsmode=driving&amp;output=embed"></iframe>
+            src="https://maps.google.com/maps?q=6.959868339825169%2C125.34663833426552&amp;z=16&amp;output=embed"></iframe>
         </div>
         <footer class="maps-route-footer">
           <span id="route-description">Tudaya to Igpit</span>
@@ -75,57 +75,57 @@
     const routes = {
       "tudaya-igpit": {
         title: "Tudaya to Igpit",
-        embed: "https://maps.google.com/maps?saddr=6.959868339825169%2C125.34663833426552&amp;daddr=6.977864%2C125.389083&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.977864,125.389083",
         external: "https://maps.app.goo.gl/2HMHwoBdCtTTMmau6"
       },
       "igpit-tudaya": {
         title: "Igpit to Tudaya",
-        embed: "https://maps.google.com/maps?saddr=6.977864%2C125.389083&amp;daddr=6.959868339825169%2C125.34663833426552&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.959868339825169,125.34663833426552",
         external: "https://maps.google.com/maps/dir/6.977864,125.389083/6.959868339825169,125.34663833426552"
       },
       "tudaya-tubison": {
         title: "Tudaya to Tubison",
-        embed: "https://maps.google.com/maps?saddr=6.9617614310755025%2C125.34656932291306&amp;daddr=6.919026121524993%2C125.42590976634044&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.919026121524993,125.42590976634044",
         external: "https://maps.google.com/maps/dir/6.9617614310755025,125.34656932291306/6.919026121524993,125.42590976634044"
       },
       "tubison-tudaya": {
         title: "Tubison to Tudaya",
-        embed: "https://maps.google.com/maps?saddr=6.919026121524993%2C125.42590976634044&amp;daddr=6.9617614310755025%2C125.34656932291306&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.9617614310755025,125.34656932291306",
         external: "https://maps.google.com/maps/dir/6.919026121524993,125.42590976634044/6.9617614310755025,125.34656932291306"
       },
       "igpit-tubison": {
         title: "Igpit to Tubison",
-        embed: "https://maps.google.com/maps?saddr=6.977864%2C125.389083&amp;daddr=6.919026121524993%2C125.42590976634044&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.919026121524993,125.42590976634044",
         external: "https://maps.google.com/maps/dir/6.977864,125.389083/6.919026121524993,125.42590976634044"
       },
       "tubison-igpit": {
         title: "Tubison to Igpit",
-        embed: "https://maps.google.com/maps?saddr=6.919026121524993%2C125.42590976634044&amp;daddr=6.977864%2C125.389083&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.977864,125.389083",
         external: "https://maps.google.com/maps/dir/6.919026121524993,125.42590976634044/6.977864,125.389083"
       },
       "ambanza4-ambanza1": {
         title: "Ambanza 4 to Ambanza 1",
-        embed: "https://maps.google.com/maps?saddr=6.959238%2C125.393731&amp;daddr=6.919026%2C125.425918&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.919026,125.425918",
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.919026,125.425918"
       },
       "ambanza4-ambanza2": {
         title: "Ambanza 4 to Ambanza 2",
-        embed: "https://maps.google.com/maps?saddr=6.959238%2C125.393731&amp;daddr=6.977873%2C125.389106&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.977873,125.389106",
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.977873,125.389106"
       },
       "ambanza4-ambanza3": {
         title: "Ambanza 4 to Ambanza 3",
-        embed: "https://maps.google.com/maps?saddr=6.959238%2C125.393731&amp;daddr=6.973775%2C125.3831793&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.973775,125.3831793",
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.973775,125.3831793"
       },
       "ambanza4-ambanza4": {
         title: "Ambanza 4 Location",
-        embed: "https://maps.google.com/maps?q=6.959238%2C125.393731&amp;z=16&amp;output=embed",
+        destination: "6.959238,125.393731",
         external: "https://maps.google.com/maps?q=6.959238,125.393731"
       },
       "ambanza4-ambanza5": {
         title: "Ambanza 4 to Ambanza 5",
-        embed: "https://maps.google.com/maps?saddr=6.959238%2C125.393731&amp;daddr=6.9580878%2C125.3471006&amp;directionsmode=driving&amp;output=embed",
+        destination: "6.9580878,125.3471006",
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.9580878,125.3471006"
       }
     };
@@ -144,8 +144,8 @@
         item.setAttribute("aria-pressed", String(selected));
       });
       routeDescription.textContent = route.title;
-      routeMap.title = "Google Maps: " + route.title;
-      routeMap.src = route.embed;
+      routeMap.title = "Google Map: " + route.title;
+      routeMap.src = "https://maps.google.com/maps?q=" + encodeURIComponent(route.destination) + "&z=16&output=embed";
       routeExternalLink.href = route.external;
     }
 
