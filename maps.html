@@ -55,11 +55,21 @@
         <div class="maps-route-frame">
           <iframe
             id="church-route-map"
-            title="Google Maps directions"
+            class="route-map"
+            title="Ambanza 1 to Ambanza 2"
             referrerpolicy="strict-origin-when-cross-origin"
             loading="lazy"
             allowfullscreen
-            src="https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&amp;daddr=6.977876694039686%2C125.38909844312654&amp;output=embed"></iframe>
+            src="https://maps.google.com/maps?q=6.977876694039686%2C125.38909844312654&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 1 to Ambanza 3" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.973745392861361%2C125.38316990560031&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 1 to Ambanza 4" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.959235037051937%2C125.39370456603127&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 1 to Ambanza 5" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.958158549716391%2C125.34707810564069&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 2 to Ambanza 3" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.973730170620579%2C125.3831716091618&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 2 to Ambanza 4" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.9592393175917495%2C125.3937303887705&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 2 to Ambanza 5" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.958144291083501%2C125.3471142876131&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 3 to Ambanza 4" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.959242204365451%2C125.39372683842059&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 3 to Ambanza 5" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.958144291083501%2C125.3471142876131&amp;z=14&amp;output=embed"></iframe>
+          <iframe class="route-map" title="Ambanza 4 to Ambanza 5" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen hidden src="https://maps.google.com/maps?q=6.958164782579593%2C125.34708582069076&amp;z=14&amp;output=embed"></iframe>
         </div>
         <footer class="maps-route-footer">
           <span id="route-description">Ambanza 1 ↔ Ambanza 2</span>
@@ -73,59 +83,59 @@
     const routes = {
       "ambanza1-ambanza2": {
         title: "Ambanza 1 ↔ Ambanza 2",
-        embed: "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&amp;daddr=6.977876694039686%2C125.38909844312654&amp;output=embed",
+        mapIndex: 0,
         external: "https://maps.google.com/maps/dir/6.919056578428789,125.42591531752493/6.977876694039686,125.38909844312654"
       },
       "ambanza1-ambanza3": {
         title: "Ambanza 1 ↔ Ambanza 3",
-        embed: "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&amp;daddr=6.973745392861361%2C125.38316990560031&amp;output=embed",
+        mapIndex: 1,
         external: "https://maps.google.com/maps/dir/6.919056578428789,125.42591531752493/6.973745392861361,125.38316990560031"
       },
       "ambanza1-ambanza4": {
         title: "Ambanza 1 ↔ Ambanza 4",
-        embed: "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&amp;daddr=6.959235037051937%2C125.39370456603127&amp;output=embed",
+        mapIndex: 2,
         external: "https://maps.google.com/maps/dir/6.919056578428789,125.42591531752493/6.959235037051937,125.39370456603127"
       },
       "ambanza1-ambanza5": {
         title: "Ambanza 1 ↔ Ambanza 5",
-        embed: "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&amp;daddr=6.958158549716391%2C125.34707810564069&amp;output=embed",
+        mapIndex: 3,
         external: "https://maps.google.com/maps/dir/6.919056578428789,125.42591531752493/6.958158549716391,125.34707810564069"
       },
       "ambanza2-ambanza3": {
         title: "Ambanza 2 ↔ Ambanza 3",
-        embed: "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&amp;daddr=6.973730170620579%2C125.3831716091618&amp;output=embed",
+        mapIndex: 4,
         external: "https://maps.google.com/maps/dir/6.977874323105057,125.38908197554066/6.973730170620579,125.3831716091618"
       },
       "ambanza2-ambanza4": {
         title: "Ambanza 2 ↔ Ambanza 4",
-        embed: "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&amp;daddr=6.9592393175917495%2C125.3937303887705&amp;output=embed",
+        mapIndex: 5,
         external: "https://maps.google.com/maps/dir/6.977874323105057,125.38908197554066/6.9592393175917495,125.3937303887705"
       },
       "ambanza2-ambanza5": {
         title: "Ambanza 2 ↔ Ambanza 5",
-        embed: "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&amp;daddr=6.958144291083501%2C125.3471142876131&amp;output=embed",
+        mapIndex: 6,
         external: "https://maps.google.com/maps/dir/6.977874323105057,125.38908197554066/6.958144291083501,125.3471142876131"
       },
       "ambanza3-ambanza4": {
         title: "Ambanza 3 ↔ Ambanza 4",
-        embed: "https://maps.google.com/maps?saddr=6.973732811422511%2C125.3831567297643&amp;daddr=6.959242204365451%2C125.39372683842059&amp;output=embed",
+        mapIndex: 7,
         external: "https://maps.google.com/maps/dir/6.973732811422511,125.3831567297643/6.959242204365451,125.39372683842059"
       },
       "ambanza3-ambanza5": {
         title: "Ambanza 3 ↔ Ambanza 5",
-        embed: "https://maps.google.com/maps?saddr=6.973732811422511%2C125.3831567297643&amp;daddr=6.958144291083501%2C125.3471142876131&amp;output=embed",
+        mapIndex: 8,
         external: "https://maps.google.com/maps/dir/6.973732811422511,125.3831567297643/6.958144291083501,125.3471142876131"
       },
       "ambanza4-ambanza5": {
         title: "Ambanza 4 ↔ Ambanza 5",
-        embed: "https://maps.google.com/maps?saddr=6.9592368794693416%2C125.39375097830249&amp;daddr=6.958164782579593%2C125.34708582069076&amp;output=embed",
+        mapIndex: 9,
         external: "https://maps.google.com/maps/dir/6.9592368794693416,125.39375097830249/6.958164782579593,125.34708582069076"
       }
     };
 
     const routeDescription = document.querySelector("#route-description");
     const routeExternalLink = document.querySelector("#route-external-link");
-    const routeMap = document.querySelector("#church-route-map");
+    const routeMaps = Array.from(document.querySelectorAll(".route-map"));
 
     document.querySelectorAll("[data-route]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -139,8 +149,9 @@
         });
         routeDescription.textContent = route.title;
         routeExternalLink.href = route.external;
-        routeMap.title = "Google Maps: " + route.title;
-        routeMap.src = route.embed;
+        routeMaps.forEach((map, index) => {
+          map.hidden = index !== route.mapIndex;
+        });
       });
     });
   </script>
