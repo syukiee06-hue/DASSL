@@ -189,6 +189,8 @@ body.lightbox-open { overflow: hidden; }
 .about-note cite { color: var(--muted); font-size: .76rem; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
 .history-panel { width: min(820px, 100%); margin: 0 auto; padding: 37px 43px; border: 1px solid var(--line); background: var(--cream); color: #5f6469; }
 .history-panel p:last-child { margin-bottom: 0; }
+.community-history { display: grid; gap: 14px; }
+.community-history p { margin: 0; }
 .head-details { width: min(820px, 100%); margin: 0 auto; }
 .head-details summary { width: fit-content; list-style: none; cursor: pointer; }
 .head-details summary::-webkit-details-marker { display: none; }
