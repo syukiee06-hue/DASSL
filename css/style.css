@@ -136,7 +136,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .maps-route-header h2 { margin: 0 0 6px; color: var(--navy); font-size: clamp(1.5rem, 3vw, 2.1rem); }
 .maps-route-header p { margin: 0; color: var(--muted); }
 .maps-route-frame { position: relative; height: 0; padding-bottom: 62.5%; overflow: hidden; }
-.maps-route-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.maps-route-frame iframe, .maps-route-frame #church-route-map { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.maps-route-frame #church-route-map { background: #edf2f4; }
 .maps-route-footer { padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .maps-route-card-spaced { margin-top: 28px; }
 .route-map[hidden] { display: none; }

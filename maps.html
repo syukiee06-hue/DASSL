@@ -8,7 +8,9 @@
   <title>Maps | Davao Apo Sandawa Sarili Langis Church</title>
   <link rel="icon" href="assets/church-logo.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="js/script.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,14 +56,7 @@
           </div>
         </header>
         <div class="maps-route-frame">
-          <iframe
-            id="church-route-map"
-            class="route-map is-active"
-            title="Google Map view"
-            referrerpolicy="strict-origin-when-cross-origin"
-            loading="lazy"
-            allowfullscreen
-            src="https://maps.google.com/maps?q=6.959868339825169%2C125.34663833426552&amp;z=16&amp;output=embed"></iframe>
+          <div id="church-route-map" role="application" aria-label="Interactive route map"></div>
         </div>
         <footer class="maps-route-footer">
           <span id="route-description">Tudaya to Igpit</span>
@@ -75,64 +70,122 @@
     const routes = {
       "tudaya-igpit": {
         title: "Tudaya to Igpit",
-        destination: "6.977864,125.389083",
+        origin: [6.959868339825169, 125.34663833426552],
+        destination: [6.977864, 125.389083],
         external: "https://maps.app.goo.gl/2HMHwoBdCtTTMmau6"
       },
       "igpit-tudaya": {
         title: "Igpit to Tudaya",
-        destination: "6.959868339825169,125.34663833426552",
+        origin: [6.977864, 125.389083],
+        destination: [6.959868339825169, 125.34663833426552],
         external: "https://maps.google.com/maps/dir/6.977864,125.389083/6.959868339825169,125.34663833426552"
       },
       "tudaya-tubison": {
         title: "Tudaya to Tubison",
-        destination: "6.919026121524993,125.42590976634044",
+        origin: [6.9617614310755025, 125.34656932291306],
+        destination: [6.919026121524993, 125.42590976634044],
         external: "https://maps.google.com/maps/dir/6.9617614310755025,125.34656932291306/6.919026121524993,125.42590976634044"
       },
       "tubison-tudaya": {
         title: "Tubison to Tudaya",
-        destination: "6.9617614310755025,125.34656932291306",
+        origin: [6.919026121524993, 125.42590976634044],
+        destination: [6.9617614310755025, 125.34656932291306],
         external: "https://maps.google.com/maps/dir/6.919026121524993,125.42590976634044/6.9617614310755025,125.34656932291306"
       },
       "igpit-tubison": {
         title: "Igpit to Tubison",
-        destination: "6.919026121524993,125.42590976634044",
+        origin: [6.977864, 125.389083],
+        destination: [6.919026121524993, 125.42590976634044],
         external: "https://maps.google.com/maps/dir/6.977864,125.389083/6.919026121524993,125.42590976634044"
       },
       "tubison-igpit": {
         title: "Tubison to Igpit",
-        destination: "6.977864,125.389083",
+        origin: [6.919026121524993, 125.42590976634044],
+        destination: [6.977864, 125.389083],
         external: "https://maps.google.com/maps/dir/6.919026121524993,125.42590976634044/6.977864,125.389083"
       },
       "ambanza4-ambanza1": {
         title: "Ambanza 4 to Ambanza 1",
-        destination: "6.919026,125.425918",
+        origin: [6.959238, 125.393731],
+        destination: [6.919026, 125.425918],
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.919026,125.425918"
       },
       "ambanza4-ambanza2": {
         title: "Ambanza 4 to Ambanza 2",
-        destination: "6.977873,125.389106",
+        origin: [6.959238, 125.393731],
+        destination: [6.977873, 125.389106],
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.977873,125.389106"
       },
       "ambanza4-ambanza3": {
         title: "Ambanza 4 to Ambanza 3",
-        destination: "6.973775,125.3831793",
+        origin: [6.959238, 125.393731],
+        destination: [6.973775, 125.3831793],
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.973775,125.3831793"
       },
       "ambanza4-ambanza4": {
         title: "Ambanza 4 Location",
-        destination: "6.959238,125.393731",
+        origin: [6.959238, 125.393731],
+        destination: [6.959238, 125.393731],
         external: "https://maps.google.com/maps?q=6.959238,125.393731"
       },
       "ambanza4-ambanza5": {
         title: "Ambanza 4 to Ambanza 5",
-        destination: "6.9580878,125.3471006",
+        origin: [6.959238, 125.393731],
+        destination: [6.9580878, 125.3471006],
         external: "https://maps.google.com/maps/dir/6.959238,125.393731/6.9580878,125.3471006"
       }
     };
 
     const routeDescription = document.querySelector("#route-description");
     const routeExternalLink = document.querySelector("#route-external-link");
-    const routeMap = document.querySelector("#church-route-map");
+    let routeMap = null;
+    let routeLayer = null;
+
+    function initializeRouteMap() {
+      if (!window.L) return;
+      routeMap = window.L.map("church-route-map").setView([6.959238, 125.393731], 12);
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(routeMap);
+    }
+
+    async function drawRoute(route) {
+      if (!routeMap) return;
+      if (routeLayer) routeMap.removeLayer(routeLayer);
+
+      const originMarker = window.L.marker(route.origin).bindPopup("Starting point");
+      const destinationMarker = window.L.marker(route.destination).bindPopup("Destination");
+      const fallbackLine = window.L.polyline([route.origin, route.destination], {
+        color: "#1877F2",
+        weight: 6,
+        opacity: 0.9
+      });
+      routeLayer = window.L.featureGroup([originMarker, destinationMarker, fallbackLine]).addTo(routeMap);
+      routeMap.fitBounds(routeLayer.getBounds(), { padding: [35, 35] });
+
+      if (route.origin[0] === route.destination[0] && route.origin[1] === route.destination[1]) return;
+
+      try {
+        const start = `${route.origin[1]},${route.origin[0]}`;
+        const end = `${route.destination[1]},${route.destination[0]}`;
+        const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${start};${end}?overview=full&geometries=geojson`);
+        if (!response.ok) throw new Error("Route request failed");
+        const data = await response.json();
+        const routeData = data.routes && data.routes[0];
+        if (!routeData) throw new Error("No route found");
+        const coordinates = routeData.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        const line = window.L.polyline(coordinates, {
+          color: "#1877F2",
+          weight: 6,
+          opacity: 0.9
+        });
+        routeLayer = window.L.featureGroup([originMarker, destinationMarker, line]).addTo(routeMap);
+        routeMap.fitBounds(routeLayer.getBounds(), { padding: [35, 35] });
+      } catch (error) {
+        console.warn("Could not calculate the route.", error);
+      }
+    }
 
     function applyRoute(routeName) {
       const route = routes[routeName];
@@ -144,23 +197,34 @@
         item.setAttribute("aria-pressed", String(selected));
       });
       routeDescription.textContent = route.title;
-      routeMap.title = "Google Map: " + route.title;
-      routeMap.src = "https://maps.google.com/maps?q=" + encodeURIComponent(route.destination) + "&z=16&output=embed";
       routeExternalLink.href = route.external;
+      drawRoute(route);
     }
 
-    const selectedRoute = new URL(window.location.href).searchParams.get("route");
-    if (selectedRoute && routes[selectedRoute]) {
-      applyRoute(selectedRoute);
+    if (window.L) {
+      initializeRouteMap();
+    } else {
+      window.addEventListener("load", initializeRouteMap);
     }
 
     document.querySelectorAll("[data-route]").forEach((button) => {
       button.addEventListener("click", () => {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set("route", button.dataset.route);
-        window.location.href = nextUrl.toString();
+        applyRoute(button.dataset.route);
       });
     });
+
+    function loadInitialRoute() {
+      if (!routeMap) initializeRouteMap();
+      const selectedRoute =
+        new URL(window.location.href).searchParams.get("route");
+      applyRoute(routes[selectedRoute] ? selectedRoute : "tudaya-igpit");
+    }
+
+    if (window.L) {
+      loadInitialRoute();
+    } else {
+      window.addEventListener("load", loadInitialRoute);
+    }
   </script>
 
   <footer class="site-footer">
