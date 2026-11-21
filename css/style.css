@@ -189,6 +189,14 @@ body.lightbox-open { overflow: hidden; }
 .about-note cite { color: var(--muted); font-size: .76rem; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
 .history-panel { width: min(820px, 100%); margin: 0 auto; padding: 37px 43px; border: 1px solid var(--line); background: var(--cream); color: #5f6469; }
 .history-panel p:last-child { margin-bottom: 0; }
+.head-details { width: min(820px, 100%); margin: 24px auto 0; }
+.head-details summary { width: fit-content; list-style: none; cursor: pointer; }
+.head-details summary::-webkit-details-marker { display: none; }
+.head-details[open] summary { border-color: var(--gold); background: var(--gold); }
+.head-panel { margin-top: 16px; }
+.head-panel h3 { margin-bottom: 14px; color: var(--navy); font-size: 1.5rem; }
+.head-panel ul { display: grid; gap: 14px; margin: 0; padding-left: 22px; }
+.head-panel a { color: var(--navy); font-weight: 600; }
 .placeholder-note { color: var(--gold-dark); font-size: .75rem; font-weight: 600; }
 .belief-grid { width: min(1120px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .belief-card { min-height: 240px; padding: 27px 25px; border-top: 2px solid var(--gold); background: var(--white); }
