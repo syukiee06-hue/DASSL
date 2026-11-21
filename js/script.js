@@ -1,0 +1,184 @@
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".primary-nav");
+
+  if (menuToggle && navigation) {
+    const closeMenu = () => {
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+      navigation.classList.remove("is-open");
+      document.body.classList.remove("menu-open");
+    };
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+      navigation.classList.toggle("is-open", !isOpen);
+      document.body.classList.toggle("menu-open", !isOpen);
+    });
+
+    navigation.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLAnchorElement) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".primary-nav a").forEach((link) => {
+    if (link.getAttribute("href") === currentPage) link.setAttribute("aria-current", "page");
+  });
+
+  const updateClock = () => {
+    const now = new Date();
+    const timeText = new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(now);
+    const dateText = new Intl.DateTimeFormat("en-PH", {
+      timeZone: "Asia/Manila",
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(now);
+
+    document.querySelectorAll("[data-ph-time]").forEach((element) => { element.textContent = timeText; });
+    document.querySelectorAll("[data-ph-date]").forEach((element) => {
+      element.textContent = dateText;
+      element.setAttribute("datetime", new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(now));
+    });
+    document.querySelectorAll("[data-year]").forEach((element) => { element.textContent = String(now.getFullYear()); });
+  };
+  updateClock();
+  window.setInterval(updateClock, 1000);
+
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealItems.forEach((item) => observer.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
+
+  const folderView = document.querySelector("#gallery-folders");
+  const albumViews = document.querySelectorAll(".gallery-album-view");
+  const albumButtons = document.querySelectorAll("[data-open-album]");
+  const galleryItems = Array.from(document.querySelectorAll(".gallery-photo-grid .gallery-item"));
+
+  if (folderView && albumViews.length && albumButtons.length) {
+    const showFolders = () => {
+      albumViews.forEach((album) => { album.hidden = true; });
+      folderView.hidden = false;
+      folderView.querySelector("[data-open-album]").focus();
+    };
+
+    albumButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const album = document.getElementById(button.dataset.albumTarget);
+        if (!album) return;
+        albumViews.forEach((view) => { view.hidden = view !== album; });
+        folderView.hidden = true;
+        album.querySelector("[data-back-to-folders]").focus();
+        album.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    albumViews.forEach((album) => {
+      album.querySelectorAll("[data-back-to-folders]").forEach((button) => {
+        button.addEventListener("click", showFolders);
+      });
+    });
+  }
+
+  const lightbox = document.querySelector(".lightbox");
+  if (lightbox && galleryItems.length) {
+    const lightboxImage = lightbox.querySelector("figure img");
+    const lightboxVideo = lightbox.querySelector("figure video");
+    const caption = lightbox.querySelector("figcaption");
+    const counter = lightbox.querySelector(".lightbox-count");
+    const closeButton = lightbox.querySelector(".lightbox-close");
+    let activeItems = galleryItems;
+    let activeIndex = 0;
+    let previousFocus = null;
+
+    const visibleItems = () => galleryItems.filter((item) => {
+      const album = item.closest(".gallery-album-view");
+      return !item.hidden && (!album || !album.hidden);
+    });
+    const showImage = (index) => {
+      activeIndex = (index + activeItems.length) % activeItems.length;
+      const item = activeItems[activeIndex];
+      const image = item.querySelector("img");
+      lightboxVideo.pause();
+      lightboxVideo.removeAttribute("src");
+      lightboxVideo.load();
+      if (item.dataset.video) {
+        lightboxImage.hidden = true;
+        lightboxVideo.hidden = false;
+        lightboxVideo.src = item.dataset.video;
+      } else {
+        lightboxVideo.hidden = true;
+        lightboxImage.hidden = false;
+        lightboxImage.src = item.dataset.full || image.src;
+        lightboxImage.alt = image.alt;
+      }
+      caption.textContent = item.querySelector("span").textContent;
+      counter.textContent = `${activeIndex + 1} / ${activeItems.length}`;
+    };
+    const openLightbox = (item) => {
+      activeItems = visibleItems();
+      activeIndex = activeItems.indexOf(item);
+      previousFocus = item;
+      showImage(activeIndex);
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.classList.add("lightbox-open");
+      closeButton.focus();
+    };
+    const closeLightbox = () => {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("lightbox-open");
+      lightboxImage.removeAttribute("src");
+      lightboxVideo.pause();
+      lightboxVideo.removeAttribute("src");
+      lightboxVideo.load();
+      lightboxVideo.hidden = true;
+      lightboxImage.hidden = false;
+      if (previousFocus) previousFocus.focus();
+    };
+
+    galleryItems.forEach((item) => item.addEventListener("click", () => openLightbox(item)));
+    lightbox.querySelector(".lightbox-prev").addEventListener("click", () => showImage(activeIndex - 1));
+    lightbox.querySelector(".lightbox-next").addEventListener("click", () => showImage(activeIndex + 1));
+    closeButton.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") showImage(activeIndex - 1);
+      if (event.key === "ArrowRight") showImage(activeIndex + 1);
+    });
+  }
+});

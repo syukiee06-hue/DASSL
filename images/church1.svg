@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9c9cc"/><stop offset="1" stop-color="#f0dfb8"/></linearGradient></defs>
+  <rect width="900" height="600" fill="url(#sky)"/><circle cx="700" cy="145" r="62" fill="#e8c978" opacity=".8"/>
+  <path d="M0 390 180 250l150 112 155-153 182 166 122-98 111 92v231H0Z" fill="#718778"/>
+  <path d="M0 438 180 315l144 104 177-130 178 148 130-97 91 70v190H0Z" fill="#4c6858"/>
+  <rect x="283" y="350" width="337" height="250" fill="#eee7d6"/><path d="m254 362 197-160 198 160Z" fill="#7d6654"/>
+  <rect x="416" y="436" width="72" height="164" rx="35" fill="#5a5145"/><path d="M451 178V92m-29 31h58" stroke="#f8f5ed" stroke-width="12"/>
+  <text x="450" y="568" fill="#304457" font-family="Georgia,serif" font-size="26" text-anchor="middle" letter-spacing="3">CHURCH PHOTO PLACEHOLDER</text>
+</svg>
