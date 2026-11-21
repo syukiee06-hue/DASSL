@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243a">
+  <meta name="description" content="View the HTML, TypeScript, and CSS source code used by the DASSL website.">
+  <title>Source Code | Davao Apo Sandawa Sarili Langis Church</title>
+  <link rel="icon" href="assets/church-logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Davao Apo Sandawa Sarili Langis Church home">
+        <span class="logo-frame"><img src="assets/church-logo.png" alt="Davao Apo Sandawa Sarili Langis Church logo"></span>
+        <span class="brand-name">Davao Apo Sandawa<br><span>Sarili Langis Church</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="churches.html">Churches</a><a href="gallery.html">Gallery</a><a href="about.html">About</a><a href="code.html">Source Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero code-hero">
+      <div class="page-hero-content reveal">
+        <p class="eyebrow eyebrow-light">Source Library</p>
+        <h1>Source Code</h1>
+        <p>Read-only HTML, TypeScript, and CSS source for the complete website.</p>
+      </div>
+    </section>
+
+    <section class="section section-white code-library" aria-labelledby="code-library-title">
+      <div class="section-heading reveal">
+        <p class="eyebrow">View source</p>
+        <h2 id="code-library-title">Complete source-code reference</h2>
+        <p>Select a language and file. The source code is read-only and cannot be edited here.</p>
+      </div>
+
+      <div class="code-toolbar" aria-label="Code source controls">
+        <div class="code-tabs" role="tablist" aria-label="Code type">
+          <button class="code-tab is-active" type="button" role="tab" aria-selected="true" data-code-language="typescript">TypeScript</button>
+          <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="html">HTML</button>
+          <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="css">CSS</button>
+        </div>
+        <label class="code-file-picker">
+          <span>File</span>
+          <select id="code-file" aria-label="Choose source file"></select>
+        </label>
+      </div>
+
+      <article class="code-panel">
+        <header class="code-panel-header">
+          <div>
+            <span class="code-status" aria-hidden="true"></span>
+            <strong id="code-file-name">Loading source...</strong>
+          </div>
+          <span id="code-line-count">0 lines</span>
+        </header>
+        <pre class="code-output" tabindex="0" aria-label="Read-only source code" contenteditable="false" spellcheck="false"><code id="code-content" contenteditable="false">Loading...</code></pre>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <span class="footer-logo"><img src="assets/church-logo.png" alt=""></span>
+        <div><h2>Davao Apo Sandawa<br>Sarili Langis Church</h2><p>Ama, Bata, Ispirito</p></div>
+      </div>
+      <div class="footer-column">
+        <h3>Explore</h3>
+        <a href="index.html">Home</a><a href="churches.html">Our Churches</a><a href="gallery.html">Gallery</a><a href="about.html">About Us</a><a href="code.html">Source Code</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© <span data-year></span> Davao Apo Sandawa Sarili Langis Church. All Rights Reserved.</p><a href="#main">Back to top ↑</a></div>
+  </footer>
+
+  <script>
+    const codeSources = {
+      typescript: [
+        { name: "js/script.ts", label: "TypeScript — Main functions" },
+        { name: "js/script.js", label: "JavaScript — Browser runtime" }
+      ],
+      html: [
+        { name: "index.html", label: "index.html — Home" },
+        { name: "churches.html", label: "churches.html — Churches" },
+        { name: "gallery.html", label: "gallery.html — Gallery" },
+        { name: "about.html", label: "about.html — About" },
+        { name: "code.html", label: "code.html — Code" }
+      ],
+      css: [
+        { name: "css/style.css", label: "css/style.css — Website styles" }
+      ]
+    };
+
+    const codeTabs = Array.from(document.querySelectorAll("[data-code-language]"));
+    const codeFileSelect = document.querySelector("#code-file");
+    const codeFileName = document.querySelector("#code-file-name");
+    const codeLineCount = document.querySelector("#code-line-count");
+    const codeContent = document.querySelector("#code-content");
+    let activeLanguage = "typescript";
+
+    function escapeSource(source) {
+      return source.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function prepareSourceForDisplay(source) {
+      return source
+        .split(/\r\n|\r|\n/)
+        .filter((line) => !/github|githubusercontent|syukieodaofficial-ux/i.test(line))
+        .map((line) =>
+          line
+            .replace(/https?:\/\/[^\s"'<>]+/gi, (url) =>
+              /github|githubusercontent/i.test(url) ? "[external link hidden]" : url
+            )
+        );
+    }
+
+    async function loadCodeSource(path) {
+      codeContent.textContent = "Loading...";
+      codeFileName.textContent = path;
+      try {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const source = await response.text();
+        const visibleLines = prepareSourceForDisplay(source);
+        codeContent.innerHTML = visibleLines
+          .map((line, index) =>
+            '<span class="code-line"><span class="code-line-number" aria-hidden="true">' +
+            String(index + 1).padStart(4, " ") +
+            '</span><span class="code-line-text">' +
+            escapeSource(line) +
+            '</span></span>'
+          )
+          .join("");
+        const lineCount = visibleLines.length;
+        codeLineCount.textContent = lineCount + (lineCount === 1 ? " line" : " lines");
+      } catch (error) {
+        codeContent.textContent = "Unable to load " + path + ".";
+        codeLineCount.textContent = "Source unavailable";
+        console.error(error);
+      }
+    }
+
+    function populateCodeFiles(language) {
+      const sources = codeSources[language];
+      codeFileSelect.replaceChildren();
+      sources.forEach((source, index) => {
+        const option = document.createElement("option");
+        option.value = source.name;
+        option.textContent = source.label;
+        option.selected = index === 0;
+        codeFileSelect.appendChild(option);
+      });
+      loadCodeSource(sources[0].name);
+    }
+
+    codeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        codeTabs.forEach((item) => {
+          const selected = item === tab;
+          item.classList.toggle("is-active", selected);
+          item.setAttribute("aria-selected", String(selected));
+        });
+        activeLanguage = tab.dataset.codeLanguage;
+        populateCodeFiles(activeLanguage);
+      });
+    });
+
+    codeFileSelect.addEventListener("change", () => loadCodeSource(codeFileSelect.value));
+    populateCodeFiles(activeLanguage);
+  </script>
+</body>
+</html>
