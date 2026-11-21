@@ -208,6 +208,7 @@ body.lightbox-open { overflow: hidden; }
 .footer-column a:hover { color: var(--gold); }
 .footer-column .social-link { display: inline-flex; align-items: center; gap: 9px; }
 .facebook-icon { width: 21px; height: 21px; flex: 0 0 21px; }
+.youtube-icon { width: 23px; height: 21px; flex: 0 0 23px; }
 .footer-column p { margin: 0; }
 .footer-column p span { display: block; color: rgba(255,255,255,.75); }
 .footer-clock [data-ph-time] { color: var(--white); font-size: .9rem; font-variant-numeric: tabular-nums; }
