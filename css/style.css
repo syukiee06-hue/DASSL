@@ -71,6 +71,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .featured-video-link { margin: 0; padding: 14px 18px; background: var(--white); }
 .featured-video-link .text-link { margin: 0; }
+.sandawa-feature { background: var(--cream); }
+.sandawa-feature-card { width: min(1050px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
+.sandawa-feature-card > img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 45%; }
+.sandawa-feature-content { padding: clamp(30px, 5vw, 58px); align-self: center; }
+.sandawa-feature-content h3 { margin-bottom: 14px; color: var(--navy); font-size: clamp(1.7rem, 3vw, 2.25rem); }
+.sandawa-feature-content > p:not(.eyebrow) { color: var(--muted); }
+.sandawa-feature-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.sandawa-feature-actions .button-small { min-height: 50px; }
+.sandawa-feature-actions .button-small span { margin-left: 5px; }
 .updates-section { background: var(--cream); }
 .facebook-updates { width: min(500px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
 .facebook-updates iframe { display: block; width: 100%; max-width: 500px; height: 650px; border: 0; }
@@ -256,6 +265,9 @@ body.lightbox-open { overflow: hidden; }
   .scripture-card { min-height: 270px; padding: 43px 32px; }
   .scripture-card p { font-size: 1.55rem; }
   .section-heading { margin-bottom: 38px; }
+  .sandawa-feature-card { grid-template-columns: 1fr; }
+  .sandawa-feature-card > img { min-height: 0; height: 260px; }
+  .sandawa-feature-actions { align-items: stretch; flex-direction: column; }
   .values-grid { grid-template-columns: 1fr; gap: 14px; }
   .value-card { min-height: 0; padding: 28px; }
   .value-icon { margin-bottom: 16px; }

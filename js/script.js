@@ -92,14 +92,18 @@ document.addEventListener("DOMContentLoaded", () => {
       folderView.querySelector("[data-open-album]").focus();
     };
 
+    const showAlbum = (album, moveFocus) => {
+      albumViews.forEach((view) => { view.hidden = view !== album; });
+      folderView.hidden = true;
+      if (moveFocus) album.querySelector("[data-back-to-folders]").focus();
+      album.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     albumButtons.forEach((button) => {
       button.addEventListener("click", () => {
         const album = document.getElementById(button.dataset.albumTarget);
         if (!album) return;
-        albumViews.forEach((view) => { view.hidden = view !== album; });
-        folderView.hidden = true;
-        album.querySelector("[data-back-to-folders]").focus();
-        album.scrollIntoView({ behavior: "smooth", block: "start" });
+        showAlbum(album, true);
       });
     });
     albumViews.forEach((album) => {
@@ -107,6 +111,11 @@ document.addEventListener("DOMContentLoaded", () => {
         button.addEventListener("click", showFolders);
       });
     });
+
+    const requestedAlbum = document.querySelector(window.location.hash);
+    if (requestedAlbum && requestedAlbum.matches(".gallery-album-view")) {
+      showAlbum(requestedAlbum, false);
+    }
   }
 
   const lightbox = document.querySelector(".lightbox");
