@@ -134,6 +134,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .church-details[open] summary { border-color: var(--gold); background: var(--gold); }
 .location-info { display: grid; gap: 3px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
 .location-info strong { color: var(--navy); }
+.location-info iframe { width: 100%; height: 220px; margin-top: 9px; border: 0; }
+.location-info a { width: fit-content; margin-top: 8px; color: var(--navy); font-weight: 600; }
 
 .gallery-filters { width: min(1100px, 100%); margin: -10px auto 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .filter-button { padding: 9px 16px; border: 1px solid #e8e4da; border-radius: 30px; color: #5e6369; background: transparent; font-size: .75rem; font-weight: 600; cursor: pointer; transition: color .2s ease, background .2s ease, border .2s ease; }
