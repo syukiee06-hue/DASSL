@@ -109,12 +109,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .verse-card { color: var(--white); background: var(--navy); border-color: var(--navy); }
 .verse-card h3 { color: var(--white); font-size: 1.4rem; line-height: 1.55; }
 .verse-card .verse-reference { color: #e6ca72; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.callout-section { position: relative; padding: 88px 24px; color: var(--white); background: var(--navy) url("../images/gallery/landscape.jpg") center 48%/cover no-repeat; }
-.callout-section::before { position: absolute; inset: 0; content: ""; background: rgba(16,34,54,.78); }
-.callout-content { position: relative; width: min(850px, 100%); margin: 0 auto; text-align: center; }
-.callout-content h2 { margin-bottom: 14px; font-size: clamp(2rem, 4vw, 3.1rem); }
-.callout-content > p:not(.eyebrow) { margin-bottom: 28px; color: rgba(255,255,255,.8); }
-
 .page-hero { position: relative; min-height: 365px; display: grid; place-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../assets/background.webp") center 48%/cover no-repeat; text-align: center; }
 .page-hero::before { background: rgba(13,29,47,.69); }
 .page-hero-content { position: relative; z-index: 1; width: min(780px, calc(100% - 40px)); padding: 65px 0; animation: rise-in .7s both; }
@@ -285,7 +279,6 @@ body.lightbox-open { overflow: hidden; }
   .values-grid { grid-template-columns: 1fr; gap: 14px; }
   .value-card { min-height: 0; padding: 28px; }
   .value-icon { margin-bottom: 16px; }
-  .callout-section { padding: 70px 20px; }
   .page-hero { min-height: 300px; }
   .page-hero h1 { font-size: 2.8rem; }
   .church-grid { grid-template-columns: 1fr; gap: 18px; }
