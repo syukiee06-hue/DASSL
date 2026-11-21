@@ -95,11 +95,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .callout-content h2 { margin-bottom: 14px; font-size: clamp(2rem, 4vw, 3.1rem); }
 .callout-content > p:not(.eyebrow) { margin-bottom: 28px; color: rgba(255,255,255,.8); }
 
-.page-hero { position: relative; min-height: 365px; display: grid; place-items: center; overflow: hidden; color: var(--white); background: var(--navy) center/cover no-repeat; text-align: center; }
+.page-hero { position: relative; min-height: 365px; display: grid; place-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../assets/background.webp") center 48%/cover no-repeat; text-align: center; }
 .page-hero::before { background: rgba(13,29,47,.69); }
-.churches-hero { background-image: url("../images/gallery/church.jpg"); }
-.gallery-hero { background-image: url("../images/gallery/fellowship.jpg"); }
-.about-hero { background-image: url("../images/gallery/about.jpg"); }
 .page-hero-content { position: relative; z-index: 1; width: min(780px, calc(100% - 40px)); padding: 65px 0; animation: rise-in .7s both; }
 .page-hero h1 { margin-bottom: 12px; font-size: clamp(2.8rem, 6vw, 4.3rem); line-height: 1.15; }
 .page-hero-content > p:last-child { margin-bottom: 0; color: rgba(255,255,255,.82); font-size: 1.03rem; }
