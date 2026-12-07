@@ -48,6 +48,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .hero-subtitle { margin-bottom: 17px; color: #f2dfaa; font-family: var(--serif); font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
 .hero-message { max-width: 590px; margin-bottom: 30px; color: rgba(255,255,255,.83); font-size: .97rem; }
 .hero-message span { color: #e6ca72; }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 12px; padding: 0 23px; border: 1px solid transparent; border-radius: 3px; font-size: .83rem; font-weight: 700; transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; cursor: pointer; }
 .button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(15,27,42,.16); }
 .button-gold { color: var(--navy); background: var(--gold); }
