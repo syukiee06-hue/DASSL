@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#14243a">
-  <meta name="description" content="View the HTML, TypeScript, and CSS source code used by the DASSL website.">
+  <meta name="description" content="View the source code for the DASSL website and Android app.">
   <title>Source Code | Davao Apo Sandawa Sarili Langis Church</title>
   <link rel="icon" href="assets/church-logo.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
@@ -30,7 +30,7 @@
       <div class="page-hero-content reveal">
         <p class="eyebrow eyebrow-light">Source Library</p>
         <h1>Source Code</h1>
-        <p>Read-only HTML, TypeScript, and CSS source for the complete website.</p>
+        <p>Read the source code for the DASSL website and Android app.</p>
       </div>
     </section>
 
@@ -46,6 +46,7 @@
           <button class="code-tab is-active" type="button" role="tab" aria-selected="true" data-code-language="typescript">TypeScript</button>
           <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="html">HTML</button>
           <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="css">CSS</button>
+          <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="android">Android</button>
         </div>
         <label class="code-file-picker">
           <span>File</span>
@@ -107,6 +108,16 @@
       ],
       css: [
         { name: "css/style.css", label: "css/style.css — Website styles" }
+      ],
+      android: [
+        { name: "aapp/app/src/main/java/org/dasslchurch/app/MainActivity.java", label: "MainActivity.java — Android app" },
+        { name: "aapp/app/src/main/AndroidManifest.xml", label: "AndroidManifest.xml — App configuration" },
+        { name: "aapp/app/src/main/res/values/strings.xml", label: "strings.xml — App text" },
+        { name: "aapp/app/src/main/res/values/styles.xml", label: "styles.xml — App theme" },
+        { name: "aapp/app/build.gradle", label: "app/build.gradle — Android build settings" },
+        { name: "aapp/build.gradle", label: "build.gradle — Project build settings" },
+        { name: "aapp/settings.gradle", label: "settings.gradle — Gradle project setup" },
+        { name: "aapp/gradle.properties", label: "gradle.properties — Gradle options" }
       ]
     };
 
