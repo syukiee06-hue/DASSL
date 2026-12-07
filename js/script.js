@@ -64,7 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".primary-nav a").forEach((link) => {
-    if (link.getAttribute("href") === currentPage) link.setAttribute("aria-current", "page");
+    const linkedPage = new URL(link.href).pathname.split("/").pop() || "index.html";
+    if (linkedPage === currentPage) link.setAttribute("aria-current", "page");
   });
 
   const updateClock = () => {
