@@ -269,14 +269,7 @@ body.lightbox-open { overflow: hidden; }
 .president-info h3 { margin: 0 0 20px; color: var(--navy); font-size: clamp(1.8rem, 3vw, 2.4rem); }
 .president-info a { display: block; width: fit-content; margin-top: 12px; color: var(--navy); font-weight: 600; }
 .president-info a:hover { color: var(--gold-dark); }
-.sec-verification-card { width: min(820px, 100%); min-height: 240px; margin: 0 auto; display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); align-items: center; overflow: hidden; border: 1px solid var(--line); background: var(--navy); box-shadow: 0 18px 42px rgba(20,36,58,.12); transition: transform .25s ease, box-shadow .25s ease; }
-.sec-verification-card:hover { transform: translateY(-5px); box-shadow: 0 22px 48px rgba(20,36,58,.18); }
-.sec-verification-card > img { width: 100%; height: 240px; object-fit: cover; object-position: center; }
-.sec-verification-copy { padding: 38px 42px; color: var(--white); }
-.sec-verification-copy .eyebrow { color: #e6ca72; }
-.sec-verification-copy h3 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.1rem); }
-.sec-verification-copy > p:not(.eyebrow) { color: rgba(255,255,255,.72); }
-.sec-verification-copy .text-link { color: var(--gold); }
+
 .history-panel { width: min(820px, 100%); margin: 0 auto; padding: 37px 43px; border: 1px solid var(--line); background: var(--cream); color: #5f6469; }
 .history-panel p:last-child { margin-bottom: 0; }
 .community-history { display: grid; gap: 14px; }
@@ -385,9 +378,6 @@ body.lightbox-open { overflow: hidden; }
   .president-card { grid-template-columns: 1fr; }
   .president-card > .photo-link { min-height: 0; }
   .president-card > .photo-link img { min-height: 0; height: 320px; }
-  .sec-verification-card { grid-template-columns: 1fr; }
-  .sec-verification-card > img { height: 210px; }
-  .sec-verification-copy { padding: 28px 24px; }
   .sandawa-map { margin-top: 24px; }
   .sandawa-map iframe { height: 300px; }
   .values-grid { grid-template-columns: 1fr; gap: 14px; }
@@ -461,8 +451,8 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em
 .section-heading { max-width: 720px; margin-bottom: 46px; }
 .section-heading h2, .section-copy h2, .visitor-content h2 { font-weight: 720; letter-spacing: -.04em; }
 .section-heading > p:last-child { line-height: 1.75; }
-.featured-video, .sandawa-feature-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .sec-verification-card, .code-panel, .privacy-dialog { border-radius: 18px; }
-.featured-video, .sandawa-feature-card, .sandawa-map, .maps-route-card, .president-card, .sec-verification-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
+.featured-video, .sandawa-feature-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .code-panel, .privacy-dialog { border-radius: 18px; }
+.featured-video, .sandawa-feature-card, .sandawa-map, .maps-route-card, .president-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
 .featured-video { border-color: rgba(20,36,58,.08); }
 .sandawa-feature-card, .site-card, .president-card { border-color: rgba(20,36,58,.09); }
 .sandawa-feature-card > .photo-link img, .church-card > .photo-link img { border-radius: 0; }
