@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#14243a">
-  <meta name="description" content="View the source code for the DASSL website and Android app.">
+  <meta name="description" content="View the source code for the DASSL website, Android app, and iOS app.">
   <title>Source Code | Davao Apo Sandawa Sarili Langis Church</title>
   <link rel="icon" href="assets/church-logo.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
@@ -20,7 +20,8 @@
       </a>
       <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="churches.html">Churches</a><a href="maps.html">Maps</a><a href="gallery.html">Gallery</a><a href="sites.html">Sites</a><a href="about.html">About</a>
+        <a href="index.html">Home</a><a href="churches.html">Churches</a><a href="maps.html">Maps</a>
+        <a href="gallery.html">Gallery</a><a href="sites.html">Sites</a><a href="about.html">About</a>
       </nav>
     </div>
   </header>
@@ -30,7 +31,7 @@
       <div class="page-hero-content reveal">
         <p class="eyebrow eyebrow-light">Source Library</p>
         <h1>Source Code</h1>
-        <p>Read the source code for the DASSL website and Android app.</p>
+        <p>Read the source code for the DASSL website and mobile apps.</p>
       </div>
     </section>
 
@@ -47,6 +48,7 @@
           <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="html">HTML</button>
           <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="css">CSS</button>
           <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="android">Android</button>
+          <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-language="ios">iOS</button>
         </div>
         <label class="code-file-picker">
           <span>File</span>
@@ -75,7 +77,7 @@
       </div>
       <div class="footer-column">
         <h3>Explore</h3>
-        <a href="index.html">Home</a><a href="churches.html">Our Churches</a><a href="maps.html">Maps</a><a href="gallery.html">Gallery</a><a href="sites.html">Sites</a><a href="about.html">About Us</a><a href="code.html">Source Code</a>
+        <a href="index.html">Home</a><a href="churches.html">Our Churches</a><a href="maps.html">Maps</a><a href="gallery.html">Gallery</a><a href="apps.html">Apps</a><a href="sites.html">Sites</a><a href="about.html">About Us</a><a href="code.html">Source Code</a>
       </div>
       <div class="footer-column footer-about">
         <h3>Follow us</h3>
@@ -103,6 +105,7 @@
         { name: "churches.html", label: "churches.html — Churches" },
         { name: "maps.html", label: "maps.html — Maps" },
         { name: "gallery.html", label: "gallery.html — Gallery" },
+        { name: "apps.html", label: "apps.html — Apps" },
         { name: "about.html", label: "about.html — About" },
         { name: "code.html", label: "code.html — Code" }
       ],
@@ -118,6 +121,12 @@
         { name: "aapp/build.gradle", label: "build.gradle — Project build settings" },
         { name: "aapp/settings.gradle", label: "settings.gradle — Gradle project setup" },
         { name: "aapp/gradle.properties", label: "gradle.properties — Gradle options" }
+      ],
+      ios: [
+        { name: "ios-app/ContentView.swift", label: "ContentView.swift — Website view and navigation" },
+        { name: "ios-app/DASSLChurchApp.swift", label: "DASSLChurchApp.swift — App entry point" },
+        { name: "ios-app/DASSLChurch.xcodeproj/project.pbxproj", label: "project.pbxproj — Xcode project settings" },
+        { name: "ios-app/README.md", label: "README.md — Build instructions" }
       ]
     };
 
