@@ -157,7 +157,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const lightbox = document.querySelector(".lightbox");
   if (lightbox && galleryItems.length) {
-    const lightboxImage = lightbox.querySelector("figure img");
+    const lightboxImageLink = lightbox.querySelector(".lightbox-image-link");
+    const lightboxImage = lightboxImageLink.querySelector("img");
     const lightboxVideo = lightbox.querySelector("figure video");
     const caption = lightbox.querySelector("figcaption");
     const counter = lightbox.querySelector(".lightbox-count");
@@ -180,6 +181,9 @@ document.addEventListener("DOMContentLoaded", () => {
       lightboxVideo.removeAttribute("src");
       lightboxVideo.load();
       if (item.dataset.video) {
+        lightboxImageLink.hidden = true;
+        lightboxImageLink.removeAttribute("href");
+        lightboxImageLink.removeAttribute("aria-label");
         lightboxImage.hidden = true;
         lightboxVideo.hidden = false;
         lightboxVideo.src = item.dataset.video;
@@ -192,9 +196,15 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
       } else {
+        const imagePath = item.dataset.full || image.src;
+        const imageUrl = new URL(imagePath, document.baseURI);
+        imageUrl.searchParams.set("ref", "qW8sYrXiv50-DK2JNC_Z2yo9wK41dau4kIEkR3Yqn_lYKvRfDWqdgllkKpfL4DHF");
+        lightboxImageLink.href = imageUrl.href;
+        lightboxImageLink.setAttribute("aria-label", `Open full-size image: ${image.alt || itemCaption}`);
+        lightboxImageLink.hidden = false;
         lightboxVideo.hidden = true;
         lightboxImage.hidden = false;
-        lightboxImage.src = item.dataset.full || image.src;
+        lightboxImage.src = imagePath;
         lightboxImage.alt = image.alt;
       }
       counter.textContent = `${activeIndex + 1} / ${activeItems.length}`;
@@ -213,6 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
       lightbox.classList.remove("is-open");
       lightbox.setAttribute("aria-hidden", "true");
       document.body.classList.remove("lightbox-open");
+      lightboxImageLink.removeAttribute("href");
+      lightboxImageLink.removeAttribute("aria-label");
       lightboxImage.removeAttribute("src");
       lightboxVideo.pause();
       lightboxVideo.removeAttribute("src");

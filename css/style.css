@@ -74,7 +74,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-video-link .text-link { margin: 0; }
 .sandawa-feature { background: var(--cream); }
 .sandawa-feature-card { width: min(1050px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
-.sandawa-feature-card > img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 45%; }
+.sandawa-feature-card > .photo-link { display: block; min-height: 340px; }
+.sandawa-feature-card > .photo-link img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 45%; }
 .sandawa-feature-content { padding: clamp(30px, 5vw, 58px); align-self: center; }
 .sandawa-feature-content h3 { margin-bottom: 14px; color: var(--navy); font-size: clamp(1.7rem, 3vw, 2.25rem); }
 .sandawa-feature-content > p:not(.eyebrow) { color: var(--muted); }
@@ -135,8 +136,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .church-grid { width: min(1140px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
 .church-card { overflow: hidden; background: var(--white); box-shadow: 0 7px 25px rgba(20,36,58,.06); transition: transform .25s ease, box-shadow .25s ease; }
 .church-card:hover { transform: translateY(-5px); box-shadow: 0 17px 38px rgba(20,36,58,.13); }
-.church-card > img { width: 100%; height: 210px; object-fit: cover; transition: transform .5s ease; }
-.church-card:hover > img { transform: scale(1.035); }
+.church-card > .photo-link { display: block; overflow: hidden; }
+.church-card > .photo-link img { width: 100%; height: 210px; object-fit: cover; transition: transform .5s ease; }
+.church-card:hover > .photo-link img { transform: scale(1.035); }
 .church-card-content { position: relative; z-index: 1; padding: 25px 27px 28px; background: var(--white); }
 .church-card-content .eyebrow { margin-bottom: 9px; font-size: .61rem; }
 .church-card h3 { margin-bottom: 9px; color: var(--navy); font-size: 1.55rem; }
@@ -204,7 +206,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .lightbox { position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center; padding: 55px 85px; color: var(--white); background: rgba(5,12,20,.94); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
 .lightbox.is-open { opacity: 1; visibility: visible; }
 .lightbox figure { width: min(1100px, 100%); max-height: 100%; margin: 0; text-align: center; }
+.lightbox-image-link { display: block; width: fit-content; max-width: 100%; margin: 0 auto; cursor: zoom-in; }
+.lightbox-image-link[hidden] { display: none; }
 .lightbox figure img, .lightbox figure video { max-width: 100%; max-height: calc(100vh - 120px); margin: auto; object-fit: contain; }
+.lightbox figure img { display: block; }
 .lightbox figure video { width: min(100%, 1000px); aspect-ratio: 16 / 9; background: #000; }
 .lightbox figcaption { margin-top: 13px; color: rgba(255,255,255,.8); font-size: .83rem; }
 .lightbox-close, .lightbox-nav { position: absolute; display: grid; place-items: center; border: 0; color: var(--white); background: transparent; cursor: pointer; }
@@ -258,7 +263,8 @@ body.lightbox-open { overflow: hidden; }
 .about-note p { margin: 18px 0; color: var(--navy); font-family: var(--serif); font-size: 1.5rem; line-height: 1.55; }
 .about-note cite { color: var(--muted); font-size: .76rem; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
 .president-card { width: min(820px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
-.president-card > img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 35%; }
+.president-card > .photo-link { display: block; min-height: 340px; }
+.president-card > .photo-link img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 35%; }
 .president-info { padding: clamp(28px, 5vw, 52px); align-self: center; }
 .president-info h3 { margin: 0 0 20px; color: var(--navy); font-size: clamp(1.8rem, 3vw, 2.4rem); }
 .president-info a { display: block; width: fit-content; margin-top: 12px; color: var(--navy); font-weight: 600; }
@@ -373,10 +379,12 @@ body.lightbox-open { overflow: hidden; }
   .site-card { min-height: 0; padding: 28px; }
   .sites-consent-card { min-height: 0; padding: 32px 28px; }
   .sandawa-feature-card { grid-template-columns: 1fr; }
-  .sandawa-feature-card > img { min-height: 0; height: 260px; }
+  .sandawa-feature-card > .photo-link { min-height: 0; }
+  .sandawa-feature-card > .photo-link img { min-height: 0; height: 260px; }
   .sandawa-feature-actions { align-items: stretch; flex-direction: column; }
   .president-card { grid-template-columns: 1fr; }
-  .president-card > img { min-height: 0; height: 320px; }
+  .president-card > .photo-link { min-height: 0; }
+  .president-card > .photo-link img { min-height: 0; height: 320px; }
   .sec-verification-card { grid-template-columns: 1fr; }
   .sec-verification-card > img { height: 210px; }
   .sec-verification-copy { padding: 28px 24px; }
@@ -388,7 +396,7 @@ body.lightbox-open { overflow: hidden; }
   .page-hero { min-height: 300px; }
   .page-hero h1 { font-size: 2.8rem; }
   .church-grid { grid-template-columns: 1fr; gap: 18px; }
-  .church-card > img { height: 220px; }
+  .church-card > .photo-link img { height: 220px; }
   .maps-route-header { padding: 20px 20px 16px; }
   .maps-route-frame { padding-bottom: 75%; }
   .maps-route-footer { align-items: flex-start; flex-direction: column; padding: 14px 20px 18px; }
@@ -457,7 +465,8 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em
 .featured-video, .sandawa-feature-card, .sandawa-map, .maps-route-card, .president-card, .sec-verification-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
 .featured-video { border-color: rgba(20,36,58,.08); }
 .sandawa-feature-card, .site-card, .president-card { border-color: rgba(20,36,58,.09); }
-.sandawa-feature-card > img, .church-card > img { border-radius: 0; }
+.sandawa-feature-card > .photo-link img, .church-card > .photo-link img { border-radius: 0; }
+.photo-link:focus-visible, .lightbox-image-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .sandawa-map iframe, .location-info iframe, .maps-route-frame iframe, .featured-video iframe { border-radius: 0; }
 .site-card { padding: 36px; }
 .site-card-featured { background: linear-gradient(145deg, #14243a, #203a56); }
