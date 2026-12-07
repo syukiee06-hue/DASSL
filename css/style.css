@@ -428,7 +428,7 @@ body.lightbox-open { overflow: hidden; }
 /* Shared modern visual theme */
 h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em; }
 
-.site-header { height: 82px; border-bottom: 1px solid rgba(227,232,239,.8); background: rgba(255,255,255,.92); box-shadow: 0 8px 26px rgba(20,36,58,.045); backdrop-filter: blur(16px); }
+.site-header { height: 82px; border-bottom: 1px solid rgba(227,232,239,.8); background: rgba(255,255,255,.92); box-shadow: 0 8px 26px rgba(20,36,58,.045); }
 .header-inner, .hero-content, .footer-main { width: min(1240px, calc(100% - 56px)); }
 .brand-name { letter-spacing: -.03em; }
 .primary-nav { gap: 7px; }
