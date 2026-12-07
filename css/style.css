@@ -262,6 +262,25 @@ body.lightbox-open { overflow: hidden; }
 .about-note > span { color: var(--gold-dark); font-size: 1.5rem; }
 .about-note p { margin: 18px 0; color: var(--navy); font-family: var(--serif); font-size: 1.5rem; line-height: 1.55; }
 .about-note cite { color: var(--muted); font-size: .76rem; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.sec-registration { width: min(820px, 100%); margin: 28px auto 0; border: 1px solid var(--line); background: var(--white); box-shadow: 0 13px 35px rgba(20,36,58,.06); }
+.sec-registration-toggle { min-height: 98px; padding: 16px 22px; display: flex; align-items: center; gap: 20px; cursor: pointer; list-style: none; }
+.sec-registration-toggle::-webkit-details-marker { display: none; }
+.sec-registration-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.sec-registration-toggle img { width: 160px; max-width: 32%; height: auto; flex: 0 0 auto; }
+.sec-registration-copy { display: flex; flex-direction: column; gap: 6px; }
+.sec-registration-copy strong { color: var(--navy); font-size: 1.05rem; }
+.sec-registration-copy > span { color: var(--muted); font-size: .8rem; }
+.sec-registration-indicator { margin-left: auto; color: var(--navy); font-size: 1.6rem; transition: transform .2s ease; }
+.sec-registration[open] .sec-registration-indicator { transform: rotate(45deg); }
+.sec-registration-content { padding: 0 24px 24px; border-top: 1px solid var(--line); }
+.sec-registration-content h3 { margin: 20px 0 14px; color: var(--navy); font-size: 1.2rem; }
+.sec-registration-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sec-registration-field { min-width: 0; padding: 14px 16px; background: var(--cream); }
+.sec-registration-field dt { margin-bottom: 5px; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sec-registration-field dd { margin: 0; color: var(--navy); font-size: .88rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.sec-registration-field-wide { grid-column: 1 / -1; }
+.sec-registration-verify { display: inline-flex; gap: 6px; margin-top: 17px; color: var(--navy); font-size: .85rem; font-weight: 600; }
+.sec-registration-verify:hover { color: var(--gold-dark); }
 .president-card { width: min(820px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
 .president-card > .photo-link { display: block; min-height: 340px; }
 .president-card > .photo-link img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center 35%; }
@@ -293,7 +312,7 @@ body.lightbox-open { overflow: hidden; }
 .visitor-content .button { margin-top: 10px; }
 
 .site-footer { color: rgba(255,255,255,.76); background: #101e30; }
-.footer-main { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 63px 0 48px; display: grid; grid-template-columns: 1.6fr .8fr 1.15fr 1fr; gap: 38px; }
+.footer-main { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 63px 0 48px; display: grid; grid-template-columns: 1.55fr .8fr 1.1fr 1fr .95fr; gap: 38px; }
 .footer-brand { display: flex; align-items: flex-start; gap: 16px; }
 .footer-logo { width: 57px; height: 57px; flex: 0 0 57px; padding: 3px; border: 1px solid rgba(212,175,55,.7); border-radius: 50%; }
 .footer-brand h2 { margin: 1px 0 10px; color: var(--white); font-family: var(--sans); font-size: .91rem; font-weight: 600; line-height: 1.5; }
@@ -315,6 +334,9 @@ body.lightbox-open { overflow: hidden; }
 .footer-column p span { display: block; color: rgba(255,255,255,.75); }
 .footer-clock [data-ph-time] { color: var(--white); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .footer-clock time { color: rgba(255,255,255,.56); font-size: .74rem; }
+.footer-sec-link { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.footer-sec-link img { width: 180px; max-width: 100%; height: auto; }
+.footer-sec-link span { font-size: .74rem; }
 .footer-bottom { min-height: 58px; padding: 14px max(24px, calc((100% - 1200px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid rgba(255,255,255,.1); }
 .footer-bottom p, .footer-bottom a { margin: 0; color: rgba(255,255,255,.52); font-size: .69rem; }
 .footer-bottom a:hover { color: var(--gold); }
@@ -334,6 +356,8 @@ body.lightbox-open { overflow: hidden; }
   .code-file-picker { width: 100%; min-width: 0; }
   .sites-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-main { grid-template-columns: 1.3fr 1fr; gap: 35px; }
+  .footer-clock { grid-column: 1; }
+  .footer-sec { grid-column: 2; }
   .church-grid { grid-template-columns: repeat(2, 1fr); }
   .belief-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -408,6 +432,11 @@ body.lightbox-open { overflow: hidden; }
   .privacy-dialog-body { padding: 22px 20px; }
   .privacy-dialog-footer { padding: 14px 20px; }
   .history-panel { padding: 28px 24px; }
+  .sec-registration-toggle { gap: 12px; padding: 14px; }
+  .sec-registration-toggle img { width: 105px; max-width: 34%; }
+  .sec-registration-content { padding: 0 14px 18px; }
+  .sec-registration-grid { grid-template-columns: 1fr; }
+  .sec-registration-field-wide { grid-column: auto; }
   .belief-grid { grid-template-columns: 1fr; gap: 12px; }
   .belief-card { min-height: 0; padding: 22px 24px; }
   .mission-band { padding: 68px 22px; }
