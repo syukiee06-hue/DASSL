@@ -124,6 +124,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .site-card-featured .button { margin-top: auto; }
 .site-card-icon { width: 48px; height: 48px; margin-bottom: 22px; display: grid; place-items: center; border: 1px solid rgba(212,175,55,.7); border-radius: 50%; color: var(--navy); background: var(--gold); font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
 .site-card-featured .site-card-icon { color: var(--navy); }
+.site-card-android svg { width: 32px; height: 32px; display: block; color: #3ddc84; }
+.site-card-icon-image { padding: 2px; overflow: hidden; background: var(--white); }
+.site-card-icon-image img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .site-card-facebook { color: var(--white); background: #1877F2; border-color: #1877F2; font-family: Arial, sans-serif; }
 .site-card-youtube { color: var(--white); background: #FF0000; border-color: #FF0000; font-size: 1rem; }
 .site-card h3 { margin-bottom: 10px; color: var(--navy); font-size: 1.55rem; }
