@@ -2,6 +2,11 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
+  if (!currentUrl.searchParams.has("dassl")) {
+    currentUrl.searchParams.set("dassl", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+    window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+  }
+
   document.querySelectorAll("a[href]").forEach((link) => {
     const targetUrl = new URL(link.href, currentUrl);
     if (targetUrl.origin !== currentUrl.origin) return;

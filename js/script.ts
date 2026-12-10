@@ -2,6 +2,15 @@
 
 document.addEventListener("DOMContentLoaded", (): void => {
   const currentUrl = new URL(window.location.href);
+  if (!currentUrl.searchParams.has("dassl")) {
+    currentUrl.searchParams.set("dassl", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+    window.history.replaceState(
+      {},
+      "",
+      `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`
+    );
+  }
+
   document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach(
     (link: HTMLAnchorElement): void => {
       const targetUrl: URL = new URL(link.href, currentUrl);
