@@ -22,7 +22,6 @@
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
         <a href="/">Home</a><a href="churches.html">Churches</a><a href="maps.html">Maps</a>
         <a href="gallery.html">Gallery</a><a href="sites.html">Sites</a><a href="about.html">About</a>
-        <a class="source-code-button" href="code.html">Source Code</a>
       </nav>
     </div>
   </header>
@@ -40,7 +39,7 @@
       <div class="section-heading code-library-heading reveal">
         <p class="eyebrow">View source</p>
         <h2 id="code-library-title">Complete source-code reference</h2>
-        <p>Select a language and file. The source code is read-only and cannot be edited here.</p>
+        <p>Select a language and file, or use a page button to view its source. The code is read-only.</p>
       </div>
 
       <div class="code-toolbar" aria-label="Code source controls">
@@ -55,6 +54,14 @@
           <span>File</span>
           <select id="code-file" aria-label="Choose source file"></select>
         </label>
+      </div>
+      <div class="code-page-buttons" role="group" aria-label="Page source shortcuts">
+        <button class="code-tab code-page-button" type="button" data-page-source="index.html" aria-pressed="false">Home</button>
+        <button class="code-tab code-page-button" type="button" data-page-source="churches.html" aria-pressed="false">Churches</button>
+        <button class="code-tab code-page-button" type="button" data-page-source="maps.html" aria-pressed="false">Maps</button>
+        <button class="code-tab code-page-button" type="button" data-page-source="gallery.html" aria-pressed="false">Gallery</button>
+        <button class="code-tab code-page-button" type="button" data-page-source="sites.html" aria-pressed="false">Sites</button>
+        <button class="code-tab code-page-button" type="button" data-page-source="about.html" aria-pressed="false">About</button>
       </div>
 
       <article class="code-panel">
@@ -118,10 +125,12 @@
       ],
       html: [
         { name: "index.html", label: "index.html — Home" },
+        { name: "home.html", label: "home.html — Home page" },
         { name: "churches.html", label: "churches.html — Churches" },
         { name: "maps.html", label: "maps.html — Maps" },
         { name: "gallery.html", label: "gallery.html — Gallery" },
         { name: "apps.html", label: "apps.html — Apps" },
+        { name: "sites.html", label: "sites.html — Sites" },
         { name: "about.html", label: "about.html — About" },
         { name: "open-source.html", label: "open-source.html — Web Open-Source" },
         { name: "code.html", label: "code.html — Code" }
@@ -152,6 +161,7 @@
     const codeFileName = document.querySelector("#code-file-name");
     const codeLineCount = document.querySelector("#code-line-count");
     const codeContent = document.querySelector("#code-content");
+    const pageSourceButtons = Array.from(document.querySelectorAll("[data-page-source]"));
     let activeLanguage = "typescript";
 
     function escapeSource(source) {
@@ -168,6 +178,14 @@
               /github|githubusercontent/i.test(url) ? "[external link hidden]" : url
             )
         );
+    }
+
+    function updatePageSourceButtons(path) {
+      pageSourceButtons.forEach((button) => {
+        const isSelected = button.dataset.pageSource === path;
+        button.classList.toggle("is-active", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
     }
 
     async function loadCodeSource(path) {
@@ -206,6 +224,7 @@
         option.selected = index === 0;
         codeFileSelect.appendChild(option);
       });
+      updatePageSourceButtons(language === "html" ? sources[0].name : "");
       loadCodeSource(sources[0].name);
     }
 
@@ -221,7 +240,20 @@
       });
     });
 
-    codeFileSelect.addEventListener("change", () => loadCodeSource(codeFileSelect.value));
+    codeFileSelect.addEventListener("change", () => {
+      updatePageSourceButtons(activeLanguage === "html" ? codeFileSelect.value : "");
+      loadCodeSource(codeFileSelect.value);
+    });
+    pageSourceButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const sourcePath = button.dataset.pageSource;
+        if (activeLanguage !== "html") {
+          codeTabs.find((tab) => tab.dataset.codeLanguage === "html")?.click();
+        }
+        codeFileSelect.value = sourcePath;
+        codeFileSelect.dispatchEvent(new Event("change"));
+      });
+    });
     populateCodeFiles(activeLanguage);
   </script>
 </body>

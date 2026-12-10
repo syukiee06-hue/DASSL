@@ -2,14 +2,30 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
-  if (!currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.set("dassl", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+  const defaultDASSLValue = "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme";
+  const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
+  const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
+
+  if (isHomePage && currentUrl.search) {
+    currentUrl.search = "";
+    window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.hash}`);
+  } else if (!isHomePage && !currentUrl.searchParams.has("dassl")) {
+    currentUrl.searchParams.set("dassl", defaultDASSLValue);
     window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   }
 
   document.querySelectorAll("a[href]").forEach((link) => {
     const targetUrl = new URL(link.href, currentUrl);
     if (targetUrl.origin !== currentUrl.origin) return;
+    const targetPage = targetUrl.pathname.split("/").pop() || "index.html";
+    const isHomeTarget = targetUrl.pathname === "/" || targetPage === "index.html" || targetPage === "home.html";
+
+    if (isHomeTarget) {
+      targetUrl.search = "";
+      link.href = targetUrl.href;
+      return;
+    }
+    if (!targetPage.endsWith(".html")) return;
 
     currentUrl.searchParams.forEach((value, key) => {
       if (!targetUrl.searchParams.has(key)) {
@@ -18,6 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     });
+    if (!targetUrl.searchParams.has("dassl")) {
+      targetUrl.searchParams.set("dassl", defaultDASSLValue);
+    }
     link.href = targetUrl.href;
   });
 
