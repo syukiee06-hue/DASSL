@@ -313,6 +313,11 @@ body.lightbox-open { overflow: hidden; }
 .president-info a { display: block; width: fit-content; margin-top: 12px; color: var(--navy); font-weight: 600; }
 .president-info a:hover { color: var(--gold-dark); }
 .former-president-card .president-info > p a { display: inline; margin: 0; text-decoration: underline; text-underline-offset: .15em; }
+.former-president-timeline { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.former-president-timeline h4 { margin: 0 0 10px; color: var(--navy); font-size: .95rem; }
+.former-president-timeline ul { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; list-style: none; }
+.former-president-timeline li { color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.former-president-timeline li strong { color: var(--navy); }
 
 .history-panel { width: min(820px, 100%); margin: 0 auto; padding: 37px 43px; border: 1px solid var(--line); background: var(--cream); color: #5f6469; }
 .history-panel p:last-child { margin-bottom: 0; }
