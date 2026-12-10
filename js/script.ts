@@ -2,9 +2,8 @@
 
 document.addEventListener("DOMContentLoaded", (): void => {
   const currentUrl = new URL(window.location.href);
-  const currentPage = currentUrl.pathname.split("/").pop() || "index.html";
-  if (currentPage === "home.html" && !currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.set("dassl", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+  if (currentUrl.searchParams.has("dassl")) {
+    currentUrl.searchParams.delete("dassl");
     window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   }
 

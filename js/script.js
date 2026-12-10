@@ -2,9 +2,8 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
-  const addressPage = currentUrl.pathname.split("/").pop() || "index.html";
-  if (addressPage === "home.html" && !currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.set("dassl", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+  if (currentUrl.searchParams.has("dassl")) {
+    currentUrl.searchParams.delete("dassl");
     window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   }
 
@@ -249,7 +248,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const imagePath = item.dataset.full || image.src;
         const imageUrl = new URL(imagePath, document.baseURI);
-        imageUrl.searchParams.set("dassl", "qW8sYrXiv50-DK2JNC_Z2yo9wK41dau4kIEkR3Yqn_lYKvRfDWqdgllkKpfL4DHF");
         lightboxImageLink.href = imageUrl.href;
         lightboxImageLink.setAttribute("aria-label", `Open full-size image: ${image.alt || itemCaption}`);
         lightboxImageLink.hidden = false;
