@@ -1,6 +1,13 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  const currentUrl = new URL(window.location.href);
+  const currentPage = currentUrl.pathname.split("/").pop() || "index.html";
+  if (currentPage === "home.html" && !currentUrl.searchParams.has("ref")) {
+    currentUrl.searchParams.set("ref", "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme");
+    window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+  }
+
   document.querySelectorAll(".messenger-direct-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
