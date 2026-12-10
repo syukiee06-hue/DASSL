@@ -207,6 +207,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .album-heading .eyebrow { margin-bottom: 3px; }
 .album-heading h2 { margin: 0; color: var(--navy); font-size: 2rem; }
 .gallery-photo-grid { margin-top: 0; }
+.gallery-photo-card { display: flex; min-height: 0; flex-direction: column; gap: 10px; }
+.gallery-photo-card .gallery-item { min-height: 0; flex: 1; }
+.gallery-photo-download { width: 100%; min-height: 44px; }
 .album-back { flex: 0 0 auto; }
 .lightbox { position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center; padding: 55px 85px; color: var(--white); background: rgba(5,12,20,.94); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
 .lightbox.is-open { opacity: 1; visibility: visible; }
