@@ -68,6 +68,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (linkedPage === currentPage) link.setAttribute("aria-current", "page");
   });
 
+  const ageDateLabel = document.querySelector("[data-apo-age-date]");
+  const estimatedAgeLabel = document.querySelector("[data-apo-estimated-age]");
+  const ageMonthYearFormatter = new Intl.DateTimeFormat("en-PH", {
+    timeZone: "Asia/Manila",
+    month: "long",
+    year: "numeric"
+  });
+  const ageYearFormatter = new Intl.DateTimeFormat("en-PH", {
+    timeZone: "Asia/Manila",
+    year: "numeric"
+  });
+
   const updateClock = () => {
     const now = new Date();
     const timeText = new Intl.DateTimeFormat("en-PH", {
@@ -96,6 +108,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }).format(now));
     });
     document.querySelectorAll("[data-year]").forEach((element) => { element.textContent = String(now.getFullYear()); });
+    if (ageDateLabel && estimatedAgeLabel) {
+      ageDateLabel.textContent = ageMonthYearFormatter.format(now);
+      estimatedAgeLabel.textContent = String(Number(ageYearFormatter.format(now)) - 1900);
+    }
   };
   updateClock();
   window.setInterval(updateClock, 1000);
