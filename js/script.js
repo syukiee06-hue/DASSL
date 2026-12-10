@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const imagePath = item.dataset.full || image.src;
         const imageUrl = new URL(imagePath, document.baseURI);
         imageUrl.searchParams.set("ref", "qW8sYrXiv50-DK2JNC_Z2yo9wK41dau4kIEkR3Yqn_lYKvRfDWqdgllkKpfL4DHF");
-        lightboxImageLink.href = `${imageUrl.href}&alias=202678635/gallery.photo/`;
+        lightboxImageLink.href = `${imageUrl.href}
         lightboxImageLink.setAttribute("aria-label", `Open full-size image: ${image.alt || itemCaption}`);
         lightboxImageLink.hidden = false;
         lightboxVideo.hidden = true;
