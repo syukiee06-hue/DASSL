@@ -2,19 +2,23 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
-  const defaultDASSLValue = "zCZM6yf6_k9ex8c-6zRzqsqWokKotFrWLRoUYPRMOsOh31TREsWIbg3KKw2Oqlme";
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
+  const createRandomDASSLValue = () => {
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
 
   if (isHomePage && currentUrl.search) {
     currentUrl.search = "";
     window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.hash}`);
-  } else if (!isHomePage && !currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.set("dassl", defaultDASSLValue);
+  } else if (!isHomePage) {
+    currentUrl.searchParams.set("dassl", createRandomDASSLValue());
     window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   }
 
-  document.querySelectorAll("a[href]").forEach((link) => {
+  const updatePageLink = (link) => {
     const targetUrl = new URL(link.href, currentUrl);
     if (targetUrl.origin !== currentUrl.origin) return;
     const targetPage = targetUrl.pathname.split("/").pop() || "index.html";
@@ -26,18 +30,32 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     if (!targetPage.endsWith(".html")) return;
+    if (targetUrl.pathname === currentUrl.pathname && targetUrl.hash) {
+      currentUrl.searchParams.forEach((value, key) => {
+        if (!targetUrl.searchParams.has(key)) {
+          currentUrl.searchParams.getAll(key).forEach((parameterValue) => {
+            targetUrl.searchParams.append(key, parameterValue);
+          });
+        }
+      });
+      link.href = targetUrl.href;
+      return;
+    }
 
     currentUrl.searchParams.forEach((value, key) => {
-      if (!targetUrl.searchParams.has(key)) {
+      if (key !== "dassl" && !targetUrl.searchParams.has(key)) {
         currentUrl.searchParams.getAll(key).forEach((parameterValue) => {
           targetUrl.searchParams.append(key, parameterValue);
         });
       }
     });
-    if (!targetUrl.searchParams.has("dassl")) {
-      targetUrl.searchParams.set("dassl", defaultDASSLValue);
-    }
+    targetUrl.searchParams.set("dassl", createRandomDASSLValue());
     link.href = targetUrl.href;
+  };
+
+  document.querySelectorAll("a[href]").forEach((link) => {
+    updatePageLink(link);
+    link.addEventListener("click", () => updatePageLink(link));
   });
 
   document.querySelectorAll(".messenger-direct-form").forEach((form) => {
