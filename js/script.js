@@ -35,6 +35,34 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!dismissedThisSession) privacyDialog.showModal();
   }
 
+  const cookieConsent = document.querySelector("#cookie-consent");
+  if (cookieConsent instanceof HTMLElement) {
+    const consentKey = "dassl-cookie-consent";
+    const status = cookieConsent.querySelector("#cookie-consent-status");
+    let consent = null;
+    try {
+      consent = window.localStorage.getItem(consentKey);
+    } catch (error) {
+      console.warn("Could not read the cookie consent choice.", error);
+    }
+
+    if (consent !== "accepted" && consent !== "declined") cookieConsent.hidden = false;
+
+    cookieConsent.querySelectorAll("[data-cookie-consent]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const choice = button.getAttribute("data-cookie-consent");
+        if (choice !== "accepted" && choice !== "declined") return;
+        try {
+          window.localStorage.setItem(consentKey, choice);
+          cookieConsent.hidden = true;
+        } catch (error) {
+          console.warn("Could not save the cookie consent choice.", error);
+          if (status) status.textContent = "Your choice could not be saved. Please try again.";
+        }
+      });
+    });
+  }
+
   const menuToggle = document.querySelector(".menu-toggle");
   const navigation = document.querySelector(".primary-nav");
 
