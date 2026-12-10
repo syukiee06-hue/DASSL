@@ -2,10 +2,25 @@
 
 document.addEventListener("DOMContentLoaded", (): void => {
   const currentUrl = new URL(window.location.href);
-  if (currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.delete("dassl");
-    window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
-  }
+  document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach(
+    (link: HTMLAnchorElement): void => {
+      const targetUrl: URL = new URL(link.href, currentUrl);
+      if (targetUrl.origin !== currentUrl.origin) {
+        return;
+      }
+
+      currentUrl.searchParams.forEach((_value: string, key: string): void => {
+        if (!targetUrl.searchParams.has(key)) {
+          currentUrl.searchParams.getAll(key).forEach(
+            (parameterValue: string): void => {
+              targetUrl.searchParams.append(key, parameterValue);
+            }
+          );
+        }
+      });
+      link.href = targetUrl.href;
+    }
+  );
 
   const privacyDialog: HTMLDialogElement | null =
     document.querySelector<HTMLDialogElement>("#privacy-policy-dialog");

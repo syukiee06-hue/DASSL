@@ -2,10 +2,19 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
-  if (currentUrl.searchParams.has("dassl")) {
-    currentUrl.searchParams.delete("dassl");
-    window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
-  }
+  document.querySelectorAll("a[href]").forEach((link) => {
+    const targetUrl = new URL(link.href, currentUrl);
+    if (targetUrl.origin !== currentUrl.origin) return;
+
+    currentUrl.searchParams.forEach((value, key) => {
+      if (!targetUrl.searchParams.has(key)) {
+        currentUrl.searchParams.getAll(key).forEach((parameterValue) => {
+          targetUrl.searchParams.append(key, parameterValue);
+        });
+      }
+    });
+    link.href = targetUrl.href;
+  });
 
   document.querySelectorAll(".messenger-direct-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
