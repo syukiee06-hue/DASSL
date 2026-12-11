@@ -1,6 +1,7 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  console.info("DASSL site scripts loaded.");
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";

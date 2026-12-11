@@ -1,6 +1,7 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", (): void => {
+  console.info("DASSL site scripts loaded.");
   const currentUrl = new URL(window.location.href);
   const pageFilename: string =
     currentUrl.pathname.split("/").pop() || "index.html";
