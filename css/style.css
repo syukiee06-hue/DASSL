@@ -88,7 +88,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .sandawa-map h3 { margin: 0; padding: 18px 22px; color: var(--navy); font-size: 1.15rem; }
 .sandawa-map iframe { display: block; width: 100%; height: 360px; border: 0; }
 .welcome-video { position: relative; min-height: 520px; display: flex; align-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../assets/background.webp") center/cover no-repeat; }
-.welcome-video-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.welcome-video-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .welcome-video-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,18,31,.78) 0%, rgba(9,24,40,.62) 55%, rgba(9,24,40,.28) 100%); }
 .welcome-video-content { position: relative; z-index: 1; width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 90px 0; }
 .welcome-video-content h2 { max-width: 760px; margin-bottom: 20px; color: var(--white); font-size: clamp(2.5rem, 5vw, 4.2rem); line-height: 1.12; }
