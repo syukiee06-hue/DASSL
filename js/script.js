@@ -1,7 +1,9 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
-  console.info("DASSL site scripts loaded.");
+  for (let messageNumber = 1; messageNumber <= 7; messageNumber += 1) {
+    console.info(`DASSL site scripts loaded (${messageNumber}/7).`);
+  }
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
