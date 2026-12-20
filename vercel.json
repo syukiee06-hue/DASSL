@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/home.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/home.html",
