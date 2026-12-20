@@ -17,7 +17,6 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://dasslweb.vercel.app/";
-    private static final String SITE_HOST = "dasslweb.vercel.app";
     private static final String[][] ONLINE_APPS = {
             {"Facebook", "https://www.facebook.com/profile.php?id=61572726751216"},
             {"Messenger", "https://m.me/61572726751216"},
@@ -53,8 +52,7 @@ public class MainActivity extends Activity {
             button.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(onlineApp[1]));
-                    startActivity(intent);
+                    webView.loadUrl(onlineApp[1]);
                 }
             });
             LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
@@ -80,10 +78,10 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equals(uri.getScheme()) && SITE_HOST.equals(uri.getHost())) {
+                if ("https".equals(uri.getScheme())) {
                     return false;
                 }
-                if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
+                if ("http".equals(uri.getScheme())) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     return true;
                 }
