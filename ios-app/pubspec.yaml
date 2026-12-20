@@ -1,0 +1,22 @@
+name: dassl_church
+description: DASSL Church mobile app.
+publish_to: none
+version: 2.7.0+27002027
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.2
+  webview_flutter: ^4.13.0
+  webview_flutter_wkwebview: ^3.27.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

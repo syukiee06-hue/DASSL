@@ -1,10 +1,20 @@
-# DASSL Church iOS app
+# DASSL Church Flutter app
 
-This SwiftUI app opens the DASSL website in a `WKWebView`. Links to other websites open in Safari.
-The app icon is configured from the church logo in `Assets.xcassets`.
+The Flutter app displays the DASSL website in a WebView. HTTPS navigation within
+`dasslweb.vercel.app` stays in the app; other HTTP(S) links open externally.
+Loading failures show a retry action.
 
-## Build
+## Set up and build for iOS
 
-Open `DASSLChurch.xcodeproj` in Xcode on a Mac. Choose an iOS Simulator to run it, or select your Apple developer team in Signing & Capabilities to install it on a device.
+Install Flutter and Xcode on a Mac, then run these commands from this directory:
 
-The project supports iOS 16 and later. Building, signing, and distributing an iOS app require macOS and Xcode.
+```sh
+flutter create --platforms=ios --org org.dasslchurch --project-name dassl_church .
+flutter pub get
+flutter build ios --no-codesign
+```
+
+Copy `Assets.xcassets/AppIcon.appiconset` into
+`ios/Runner/Assets.xcassets/`, then set the Runner bundle identifier to
+`org.dasslchurch.ios` and the iOS deployment target to 16 or later in Xcode.
+Building, signing, and distributing an iOS app require macOS and Xcode.
