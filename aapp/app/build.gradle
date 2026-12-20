@@ -10,7 +10,7 @@ android {
         applicationId "org.dasslchurch.app"
         minSdk 23
         targetSdk 34
-        versionCode 27002027
-        versionName "2.7.0.2027"
+        versionCode 27012027
+        versionName "2.7.1.2027"
     }
 }
