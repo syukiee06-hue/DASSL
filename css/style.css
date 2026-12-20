@@ -254,24 +254,13 @@ body.lightbox-open { overflow: hidden; }
 .code-line-number { display: inline-block; width: 48px; margin-right: 18px; color: #69758a; text-align: right; user-select: none; }
 .code-line-text { white-space: pre; }
 
-.privacy-dialog { width: min(780px, calc(100% - 32px)); max-width: none; max-height: min(900px, calc(100dvh - 40px)); padding: 0; overflow: hidden; border: 0; color: var(--ink); background: var(--white); box-shadow: 0 24px 80px rgba(0,0,0,.32); }
-.privacy-dialog::backdrop { background: rgba(7,17,29,.76); backdrop-filter: blur(3px); }
-.privacy-dialog[open] { display: flex; flex-direction: column; }
-.privacy-dialog-shell { min-height: 0; display: flex; flex: 1; flex-direction: column; }
-.privacy-dialog-header { padding: 24px 30px 19px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); background: var(--cream); }
-.privacy-dialog-header .eyebrow { margin-bottom: 7px; }
-.privacy-dialog-header h2 { margin: 0; color: var(--navy); font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.25; }
-.privacy-dialog-close { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; color: var(--navy); background: var(--white); font-size: 1.65rem; line-height: 1; cursor: pointer; }
-.privacy-dialog-close:hover { border-color: var(--gold); background: var(--gold); }
-.privacy-dialog-body { min-height: 0; padding: 26px 30px; overflow-y: auto; overscroll-behavior: contain; }
-.privacy-dialog-body h3 { margin: 22px 0 8px; color: var(--navy); font-size: 1.2rem; }
-.privacy-dialog-body h3:first-child { margin-top: 0; }
-.privacy-dialog-body p, .privacy-dialog-body li { color: var(--muted); font-size: .88rem; }
-.privacy-dialog-body p { margin-bottom: 12px; }
-.privacy-dialog-body ul { margin: 0 0 14px; padding-left: 24px; }
-.privacy-dialog-body strong { color: var(--navy); }
-.privacy-dialog-footer { padding: 16px 30px; display: flex; justify-content: flex-end; border-top: 1px solid var(--line); background: var(--white); }
-.privacy-dialog-footer form { margin: 0; }
+.privacy-policy-content { line-height: 1.7; }
+.privacy-policy-content h3 { margin: 24px 0 8px; color: var(--navy); font-size: 1.12rem; }
+.privacy-policy-content h3:first-child { margin-top: 0; }
+.privacy-policy-content p, .privacy-policy-content li { color: var(--muted); font-size: .92rem; }
+.privacy-policy-content p { margin-bottom: 12px; }
+.privacy-policy-content ul { margin: 0 0 14px; padding-left: 24px; }
+.privacy-policy-content strong { color: var(--navy); }
 
 .cookie-consent:not([hidden]) { position: fixed; z-index: 15; right: 24px; bottom: 24px; left: 24px; width: min(940px, calc(100% - 48px)); margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); box-shadow: 0 16px 48px rgba(20,36,58,.2); }
 .cookie-consent h2 { margin: 0 0 4px; color: var(--navy); font-size: 1.05rem; }
@@ -511,10 +500,6 @@ body.lightbox-open { overflow: hidden; }
   .lightbox-prev { left: 2px; }
   .lightbox-next { right: 2px; }
   .lightbox-close { right: 9px; }
-  .privacy-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 24px); }
-  .privacy-dialog-header { padding: 20px 20px 16px; }
-  .privacy-dialog-body { padding: 22px 20px; }
-  .privacy-dialog-footer { padding: 14px 20px; }
   .cookie-consent:not([hidden]) { right: 10px; left: 10px; width: calc(100% - 20px); padding: 18px; align-items: stretch; flex-direction: column; gap: 14px; }
   .cookie-consent-actions { justify-content: flex-end; }
   .history-panel { padding: 28px 24px; }
@@ -569,7 +554,7 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em
 .section-heading { max-width: 720px; margin-bottom: 46px; }
 .section-heading h2, .section-copy h2, .visitor-content h2 { font-weight: 720; letter-spacing: -.04em; }
 .section-heading > p:last-child { line-height: 1.75; }
-.featured-video, .sandawa-feature-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .code-panel, .privacy-dialog { border-radius: 18px; }
+.featured-video, .sandawa-feature-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .code-panel { border-radius: 18px; }
 .featured-video, .sandawa-feature-card, .sandawa-map, .maps-route-card, .president-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
 .featured-video { border-color: rgba(20,36,58,.08); }
 .sandawa-feature-card, .site-card, .president-card { border-color: rgba(20,36,58,.09); }
@@ -599,8 +584,6 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em
 .code-tab, .code-file-picker select { border-radius: 10px; }
 .code-panel { border-color: rgba(20,36,58,.12); }
 .code-panel-header { background: #172338; }
-.privacy-dialog { overflow: hidden; }
-.privacy-dialog-header { background: #f5f7fa; }
 .about-note { border-left: 0; border-top: 3px solid var(--gold); }
 .history-panel { border-color: rgba(20,36,58,.08); background: #f5f7fa; }
 .mission-band { background: linear-gradient(135deg, #14243a, #203a56); }
@@ -672,8 +655,7 @@ body { background: #fff; }
 .code-panel-header strong { color: #fff; }
 .code-line-number { color: #888; }
 .code-status { background: #aaa; box-shadow: 0 0 10px rgba(255,255,255,.25); }
-.privacy-dialog-header, .history-panel, .visitor-section { background: #f3f3f3; }
-.privacy-dialog-close:hover { border-color: var(--button-blue); color: #fff; background: var(--button-blue); }
+.history-panel, .visitor-section { background: #f3f3f3; }
 .messenger-direct-button { color: #fff; background: var(--button-blue); }
 .messenger-direct-button:hover { background: var(--button-blue-hover); }
 .footer-bottom { border-top-color: rgba(255,255,255,.16); }

@@ -74,33 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (messageInput instanceof HTMLInputElement) messageInput.value = "";
     });
   });
-  const privacyDialog = document.querySelector("#privacy-policy-dialog");
-  if (privacyDialog instanceof HTMLDialogElement) {
-    document.querySelectorAll("[data-open-privacy-policy]").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (!privacyDialog.open) privacyDialog.showModal();
-      });
-    });
-
-    const dismissalKey = "dassl-privacy-policy-dismissed";
-    let dismissedThisSession = false;
-    try {
-      dismissedThisSession = window.sessionStorage.getItem(dismissalKey) === "true";
-    } catch (error) {
-      console.warn("Could not read the privacy policy dismissal state.", error);
-    }
-
-    privacyDialog.addEventListener("close", () => {
-      try {
-        window.sessionStorage.setItem(dismissalKey, "true");
-      } catch (error) {
-        console.warn("Could not save the privacy policy dismissal state.", error);
-      }
-    });
-
-    if (!dismissedThisSession) privacyDialog.showModal();
-  }
-
   const cookieConsent = document.querySelector("#cookie-consent");
   if (cookieConsent instanceof HTMLElement) {
     const consentKey = "dassl-cookie-consent";
