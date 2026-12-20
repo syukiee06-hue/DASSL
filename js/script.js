@@ -76,6 +76,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   const privacyDialog = document.querySelector("#privacy-policy-dialog");
   if (privacyDialog instanceof HTMLDialogElement) {
+    document.querySelectorAll("[data-open-privacy-policy]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!privacyDialog.open) privacyDialog.showModal();
+      });
+    });
+
     const dismissalKey = "dassl-privacy-policy-dismissed";
     let dismissedThisSession = false;
     try {
