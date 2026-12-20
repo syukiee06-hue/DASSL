@@ -2,17 +2,23 @@ package org.dasslchurch.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.URLUtil;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
@@ -24,6 +30,7 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "https://dasslweb.vercel.app/";
     private static final String SITE_HOST = "dasslweb.vercel.app";
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
+    private static final int STORAGE_PERMISSION_REQUEST_CODE = 1002;
     private static final String[][] ONLINE_APPS = {
             {"Facebook", "https://www.facebook.com/profile.php?id=61572726751216"},
             {"Messenger", "https://m.me/61572726751216"},
@@ -34,6 +41,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private GeolocationPermissions.Callback pendingLocationCallback;
     private String pendingLocationOrigin;
+    private DownloadManager.Request pendingDownloadRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,6 +92,18 @@ public class MainActivity extends Activity {
         webView.getSettings().setBuiltInZoomControls(false);
         webView.getSettings().setDisplayZoomControls(false);
         webView.getSettings().setGeolocationEnabled(true);
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(
+                    String url,
+                    String userAgent,
+                    String contentDisposition,
+                    String mimeType,
+                    long contentLength
+            ) {
+                startDownload(url, userAgent, contentDisposition, mimeType);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(
@@ -169,6 +189,19 @@ public class MainActivity extends Activity {
             int[] grantResults
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == STORAGE_PERMISSION_REQUEST_CODE) {
+            DownloadManager.Request downloadRequest = pendingDownloadRequest;
+            pendingDownloadRequest = null;
+            if (downloadRequest != null) {
+                if (grantResults.length > 0
+                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    enqueueDownload(downloadRequest);
+                } else {
+                    Toast.makeText(this, "Storage permission is needed to save downloads.", Toast.LENGTH_LONG).show();
+                }
+            }
+            return;
+        }
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
             boolean granted = hasLocationPermission();
             if (pendingLocationCallback != null) {
@@ -176,6 +209,67 @@ public class MainActivity extends Activity {
                 pendingLocationCallback = null;
                 pendingLocationOrigin = null;
             }
+        }
+    }
+
+    private void startDownload(
+            String url,
+            String userAgent,
+            String contentDisposition,
+            String mimeType
+    ) {
+        Uri uri = Uri.parse(url);
+        if (!"https".equalsIgnoreCase(uri.getScheme())
+                || !SITE_HOST.equalsIgnoreCase(uri.getHost())) {
+            Toast.makeText(this, "Only downloads from the church website are supported.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                .replace('/', '_')
+                .replace('\\', '_');
+        DownloadManager.Request request = new DownloadManager.Request(uri);
+        request.setTitle(fileName);
+        request.setDescription("Downloading to Downloads");
+        request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+        );
+        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+        if (mimeType != null && !mimeType.isEmpty()) {
+            request.setMimeType(mimeType);
+        }
+        if (userAgent != null && !userAgent.isEmpty()) {
+            request.addRequestHeader("User-Agent", userAgent);
+        }
+        String cookies = CookieManager.getInstance().getCookie(url);
+        if (cookies != null && !cookies.isEmpty()) {
+            request.addRequestHeader("Cookie", cookies);
+        }
+
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            pendingDownloadRequest = request;
+            requestPermissions(
+                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    STORAGE_PERMISSION_REQUEST_CODE
+            );
+            return;
+        }
+        enqueueDownload(request);
+    }
+
+    private void enqueueDownload(DownloadManager.Request request) {
+        DownloadManager downloadManager = getSystemService(DownloadManager.class);
+        if (downloadManager == null) {
+            Toast.makeText(this, "Download service is unavailable.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            downloadManager.enqueue(request);
+            Toast.makeText(this, "Download started. Check your notifications.", Toast.LENGTH_LONG).show();
+        } catch (IllegalArgumentException | SecurityException error) {
+            Toast.makeText(this, "Could not start the download.", Toast.LENGTH_LONG).show();
         }
     }
 
