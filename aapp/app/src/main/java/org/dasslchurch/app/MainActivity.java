@@ -1,22 +1,29 @@
 package org.dasslchurch.app;
 
+import android.Manifest;
 import android.app.Activity;
-import android.content.res.ColorStateList;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.HorizontalScrollView;
-import android.widget.LinearLayout;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://dasslweb.vercel.app/";
+    private static final String SITE_HOST = "dasslweb.vercel.app";
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
     private static final String[][] ONLINE_APPS = {
             {"Facebook", "https://www.facebook.com/profile.php?id=61572726751216"},
             {"Messenger", "https://m.me/61572726751216"},
@@ -25,6 +32,8 @@ public class MainActivity extends Activity {
     };
 
     private WebView webView;
+    private GeolocationPermissions.Callback pendingLocationCallback;
+    private String pendingLocationOrigin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,15 +83,55 @@ public class MainActivity extends Activity {
         webView.getSettings().setSupportZoom(false);
         webView.getSettings().setBuiltInZoomControls(false);
         webView.getSettings().setDisplayZoomControls(false);
+        webView.getSettings().setGeolocationEnabled(true);
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                    String origin,
+                    GeolocationPermissions.Callback callback
+            ) {
+                Uri originUri = Uri.parse(origin);
+                if (!"https".equalsIgnoreCase(originUri.getScheme())
+                        || !isLocationOriginAllowed(originUri.getHost())) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+
+                pendingLocationOrigin = origin;
+                pendingLocationCallback = callback;
+                requestPermissions(
+                        new String[]{
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                        },
+                        LOCATION_PERMISSION_REQUEST_CODE
+                );
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equals(uri.getScheme())) {
+                String scheme = uri.getScheme();
+                if ("https".equalsIgnoreCase(scheme)) {
                     return false;
                 }
-                if ("http".equals(uri.getScheme())) {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                if ("http".equalsIgnoreCase(scheme)) {
+                    view.loadUrl(uri.buildUpon().scheme("https").build().toString());
+                    return true;
+                }
+                if ("tel".equalsIgnoreCase(scheme)) {
+                    Intent dialIntent = new Intent(Intent.ACTION_DIAL, uri);
+                    if (dialIntent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(dialIntent);
+                    } else {
+                        Toast.makeText(MainActivity.this, "No phone app is available.", Toast.LENGTH_SHORT).show();
+                    }
                     return true;
                 }
                 return true;
@@ -99,6 +148,34 @@ public class MainActivity extends Activity {
             webView.loadUrl(HOME_URL);
         } else {
             webView.restoreState(savedInstanceState);
+        }
+    }
+
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean isLocationOriginAllowed(String host) {
+        return SITE_HOST.equalsIgnoreCase(host) || "maps.google.com".equalsIgnoreCase(host);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            boolean granted = hasLocationPermission();
+            if (pendingLocationCallback != null) {
+                pendingLocationCallback.invoke(pendingLocationOrigin, granted, false);
+                pendingLocationCallback = null;
+                pendingLocationOrigin = null;
+            }
         }
     }
 
