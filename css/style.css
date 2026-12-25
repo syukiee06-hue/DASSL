@@ -79,6 +79,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-video-facebook iframe, .featured-facebook-post iframe { height: clamp(560px, 82vh, 900px); height: clamp(560px, 82svh, 900px); aspect-ratio: auto; }
 .featured-video-link { margin: 0; padding: 14px 18px; background: var(--white); }
 .featured-video-link .text-link { margin: 0; }
+.facebook-updates-card { width: min(500px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); background: var(--white); }
+.facebook-updates-card iframe { display: block; width: 100%; height: 700px; border: 0; }
+.facebook-updates-link { margin: 0; padding: 14px 18px; border-top: 1px solid var(--line); text-align: center; }
 .sandawa-feature { background: var(--cream); }
 .sandawa-feature-card { width: min(1050px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); background: var(--white); box-shadow: 0 18px 42px rgba(20,36,58,.1); }
 .sandawa-feature-card > .photo-link { display: block; min-height: 340px; }
@@ -562,8 +565,8 @@ h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em
 .section-heading { max-width: 720px; margin-bottom: 46px; }
 .section-heading h2, .section-copy h2, .visitor-content h2 { font-weight: 720; letter-spacing: -.04em; }
 .section-heading > p:last-child { line-height: 1.75; }
-.featured-video, .sandawa-feature-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .code-panel { border-radius: 18px; }
-.featured-video, .sandawa-feature-card, .sandawa-map, .maps-route-card, .president-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
+.featured-video, .sandawa-feature-card, .facebook-updates-card, .sandawa-map, .church-card, .site-card, .value-card, .belief-card, .maps-route-card, .president-card, .about-note, .history-panel, .code-panel { border-radius: 18px; }
+.featured-video, .sandawa-feature-card, .facebook-updates-card, .sandawa-map, .maps-route-card, .president-card, .site-card { box-shadow: 0 14px 38px rgba(20,36,58,.075); }
 .featured-video { border-color: rgba(20,36,58,.08); }
 .sandawa-feature-card, .site-card, .president-card { border-color: rgba(20,36,58,.09); }
 .sandawa-feature-card > .photo-link img, .church-card > .photo-link img { border-radius: 0; }
