@@ -228,6 +228,28 @@ document.addEventListener("DOMContentLoaded", () => {
       album.querySelectorAll("[data-back-to-folders]").forEach((button) => {
         button.addEventListener("click", showFolders);
       });
+
+      const copyLinkButton = album.querySelector("[data-copy-album-link]");
+      const shareStatus = album.querySelector(".album-share-status");
+      if (copyLinkButton && shareStatus) {
+        copyLinkButton.addEventListener("click", async () => {
+          const shareUrl = new URL(window.location.href);
+          shareUrl.hash = album.id;
+
+          if (!navigator.clipboard?.writeText) {
+            shareStatus.textContent = "Clipboard unavailable. Use the open album link.";
+            return;
+          }
+
+          try {
+            await navigator.clipboard.writeText(shareUrl.href);
+            shareStatus.textContent = "Album link copied.";
+          } catch (error) {
+            console.error("Could not copy the album link.", error);
+            shareStatus.textContent = "Could not copy. Use the open album link.";
+          }
+        });
+      }
     });
 
     const requestedAlbum = window.location.hash

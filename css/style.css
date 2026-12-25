@@ -39,7 +39,7 @@ button { font: inherit; }
 .menu-toggle { display: none; width: 46px; height: 44px; padding: 11px; border: 0; background: transparent; cursor: pointer; }
 .menu-toggle span { display: block; width: 24px; height: 2px; margin: 5px 0; background: var(--navy); transition: transform .2s ease, opacity .2s ease; }
 
-.hero { position: relative; min-height: min(720px, calc(100vh - 88px)); display: flex; align-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../assets/background.webp") center 48%/cover no-repeat; }
+.hero { position: relative; min-height: min(720px, calc(100vh - 88px)); display: flex; align-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../326856.avif") center 48%/cover no-repeat; }
 .hero::before, .page-hero::before { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, rgba(10,24,41,.86) 0%, rgba(12,28,47,.70) 48%, rgba(13,31,49,.31) 100%); }
 .hero-content { position: relative; z-index: 1; width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 100px 0 120px; animation: rise-in .8s both; }
 .eyebrow { margin: 0 0 14px; color: var(--gold-dark); font-size: .69rem; font-weight: 700; letter-spacing: .19em; line-height: 1.5; text-transform: uppercase; }
@@ -69,9 +69,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-section { padding-top: 82px; padding-bottom: 82px; }
 .featured-section .section-heading { margin-bottom: 32px; }
 .featured-video { width: min(940px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid rgba(212,175,55,.55); background: #101e30; box-shadow: 0 18px 42px rgba(20,36,58,.15); }
+.featured-video-facebook { width: min(400px, 100%); }
 .featured-highlight { margin-top: 30px; }
 .featured-highlight h3 { margin: 0; padding: 18px 20px; color: var(--navy); background: var(--white); font-size: 1.35rem; }
 .featured-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.featured-video-facebook iframe { aspect-ratio: 9 / 16; }
 .featured-video-link { margin: 0; padding: 14px 18px; background: var(--white); }
 .featured-video-link .text-link { margin: 0; }
 .sandawa-feature { background: var(--cream); }
@@ -117,7 +119,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .verse-card { color: var(--white); background: var(--navy); border-color: var(--navy); }
 .verse-card h3 { color: var(--white); font-size: 1.4rem; line-height: 1.55; }
 .verse-card .verse-reference { color: #e6ca72; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.page-hero { position: relative; min-height: 365px; display: grid; place-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../assets/background.webp") center 48%/cover no-repeat; text-align: center; }
+.page-hero { position: relative; min-height: 365px; display: grid; place-items: center; overflow: hidden; color: var(--white); background: var(--navy) url("../326856.avif") center 48%/cover no-repeat; text-align: center; }
 .page-hero::before { background: rgba(13,29,47,.69); }
 .page-hero-content { position: relative; z-index: 1; width: min(780px, calc(100% - 40px)); padding: 65px 0; animation: rise-in .7s both; }
 .page-hero h1 { margin-bottom: 12px; font-size: clamp(2.8rem, 6vw, 4.3rem); line-height: 1.15; }
@@ -207,9 +209,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .gallery-breadcrumb { margin-bottom: 28px; }
 .gallery-breadcrumb button { padding: 0; border: 0; color: var(--muted); background: none; cursor: pointer; font: inherit; }
 .gallery-breadcrumb button:hover { color: var(--gold-dark); }
-.album-heading { width: min(1120px, 100%); margin: 0 auto 28px; display: flex; align-items: center; gap: 22px; }
+.album-heading { width: min(1120px, 100%); margin: 0 auto 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
 .album-heading .eyebrow { margin-bottom: 3px; }
 .album-heading h2 { margin: 0; color: var(--navy); font-size: 2rem; }
+.album-share-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.album-share-status { color: var(--muted); font-size: .72rem; }
 .gallery-photo-grid { margin-top: 0; }
 .gallery-photo-card { display: flex; min-height: 0; flex-direction: column; gap: 10px; }
 .gallery-photo-card .gallery-item { min-height: 0; flex: 1; }
