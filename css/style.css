@@ -71,9 +71,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .featured-video { width: min(940px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid rgba(212,175,55,.55); background: #101e30; box-shadow: 0 18px 42px rgba(20,36,58,.15); }
 .featured-video-facebook { width: min(400px, 100%); }
 .featured-highlight { margin-top: 30px; }
-.featured-highlight h3 { margin: 0; padding: 18px 20px; color: var(--navy); background: var(--white); font-size: 1.35rem; }
+.featured-highlight h3, .featured-facebook-post h3 { margin: 0; padding: 18px 20px; color: var(--navy); background: var(--white); font-size: 1.35rem; }
+.featured-facebook-post { width: min(500px, 100%); margin-top: 30px; }
+.featured-post-theme { margin: 0; padding: 12px 18px; color: var(--ink); background: var(--white); font-size: .9rem; }
 .featured-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .featured-video-facebook iframe { aspect-ratio: 9 / 16; }
+.featured-facebook-post iframe { height: 250px; aspect-ratio: auto; }
 .featured-video-link { margin: 0; padding: 14px 18px; background: var(--white); }
 .featured-video-link .text-link { margin: 0; }
 .sandawa-feature { background: var(--cream); }
