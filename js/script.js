@@ -65,13 +65,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const header = document.querySelector(".site-header");
   const primaryNav = document.querySelector(".primary-nav");
-  if (header && primaryNav && !header.querySelector(".header-actions")) {
-    if (!primaryNav.querySelector('a[href="featured.html"]')) {
-      primaryNav.insertAdjacentHTML("beforeend", '<a href="featured.html">Featured</a>');
+  if (header && primaryNav) {
+    const homeLink = primaryNav.querySelector("a");
+    let featuredLink = Array.from(primaryNav.querySelectorAll("a")).find(
+      (link) => new URL(link.href).pathname.endsWith("/featured.html")
+    );
+    if (!featuredLink) {
+      const link = document.createElement("a");
+      link.href = "featured.html";
+      link.textContent = "Featured";
+      featuredLink = link;
     }
-    const actions = document.createElement("div");
-    actions.className = "header-actions";
-    actions.innerHTML = `
+    if (homeLink) {
+      homeLink.insertAdjacentElement("afterend", featuredLink);
+    }
+    if (!header.querySelector(".header-actions")) {
+      const actions = document.createElement("div");
+      actions.className = "header-actions";
+      actions.innerHTML = `
       <a class="header-social" href="https://www.facebook.com/profile.php?id=61572726751216" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 8.2V6.7c0-.7.5-.9 1-.9h2V2.2L14.5 2c-3.1 0-4.1 2.3-4.1 3.8v2.4H8v3.5h2.4V22h4V11.7h2.8l.4-3.5h-3.2Z"></path></svg>
       </a>
@@ -79,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"></path></svg>
       </a>
     `;
-    primaryNav.insertAdjacentElement("afterend", actions);
+      primaryNav.insertAdjacentElement("afterend", actions);
+    }
   }
 
   if (!document.querySelector(".announcement-strip")) {
