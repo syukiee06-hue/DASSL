@@ -264,7 +264,7 @@ public class MainActivity extends Activity {
         heroCopy.setGravity(Gravity.CENTER);
         heroCopy.setPadding(dp(24), dp(50), dp(24), dp(50));
         addText(heroCopy, "Davao Apo Sandawa Sarili Langis Church", 12, LIGHT_TEAL, Gravity.CENTER);
-        addText(heroCopy, "WELCOME HOME", 38, WHITE, Gravity.CENTER);
+        addText(heroCopy, "Gingharian Ka Manama", 38, WHITE, Gravity.CENTER);
         addText(heroCopy, "Madigar man kani to mga manubo, Gabata ka makkas ka balaod", 14, MUTED, Gravity.CENTER);
         hero.addView(heroCopy, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
