@@ -1341,3 +1341,30 @@ option {
   }
   .site-header .brand-name { font-size: .5rem; }
 }
+
+.site-card-platform-logos {
+  width: auto;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.site-card-platform-logos .church-platform-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.site-card-platform-logos .platform-mark {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+.site-card-platform-logos-apple .platform-mark {
+  filter: brightness(0);
+}

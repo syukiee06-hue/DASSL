@@ -197,6 +197,15 @@ public class MainActivity extends Activity {
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         header.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
 
+        LinearLayout platformLogos = new LinearLayout(this);
+        platformLogos.setOrientation(LinearLayout.HORIZONTAL);
+        platformLogos.setGravity(Gravity.CENTER);
+        platformLogos.setContentDescription("Windows platform logo");
+        addPlatformLogo(platformLogos, R.drawable.ic_windows_logo, "Windows");
+        LinearLayout.LayoutParams platformLogoParams = new LinearLayout.LayoutParams(dp(20), dp(32));
+        platformLogoParams.setMargins(dp(3), 0, dp(2), 0);
+        header.addView(platformLogos, platformLogoParams);
+
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
         brand.setPadding(dp(8), 0, dp(4), 0);
@@ -221,6 +230,18 @@ public class MainActivity extends Activity {
         ));
         header.addView(createHeaderAction("⌕", "Search", view -> showSearchOptions()));
         return header;
+    }
+
+    private void addPlatformLogo(LinearLayout container, int drawableResource, String label) {
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(drawableResource);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setContentDescription(label);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(14), dp(14));
+        if (container.getChildCount() > 0) {
+            params.setMargins(dp(4), 0, 0, 0);
+        }
+        container.addView(logo, params);
     }
 
     private View createAnnouncementBanner() {
