@@ -41,15 +41,10 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/home.html"
+      "destination": "/home"
     }
   ],
   "redirects": [
-    {
-      "source": "/home.html",
-      "destination": "/",
-      "permanent": true
-    },
     {
       "source": "/index.html",
       "destination": "/",
