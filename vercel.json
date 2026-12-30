@@ -38,12 +38,6 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/home"
-    }
-  ],
   "redirects": [
     {
       "source": "/index.html",
