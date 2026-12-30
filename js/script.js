@@ -71,12 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const actions = document.createElement("div");
     actions.className = "header-actions";
-    const searchButtonMarkup = isHomePage ? "" : `
-      <button class="header-search-button" type="button" aria-label="Search this website" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
-      </button>`;
     actions.innerHTML = `
-      ${searchButtonMarkup}
       <a class="header-social" href="https://www.facebook.com/profile.php?id=61572726751216" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 8.2V6.7c0-.7.5-.9 1-.9h2V2.2L14.5 2c-3.1 0-4.1 2.3-4.1 3.8v2.4H8v3.5h2.4V22h4V11.7h2.8l.4-3.5h-3.2Z"></path></svg>
       </a>
