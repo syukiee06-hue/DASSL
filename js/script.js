@@ -16,7 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
       month: "2-digit",
       day: "2-digit"
     }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
-    if (manilaDate.year === "2027" && manilaDate.month === "01" && manilaDate.day === "01") {
+    const isNewYearGreetingPeriod =
+      (manilaDate.year === "2026" && manilaDate.month === "12" && manilaDate.day === "31")
+      || (manilaDate.year === "2027" && manilaDate.month === "01" && manilaDate.day === "01");
+    if (isNewYearGreetingPeriod) {
       const greeting = document.createElement("aside");
       greeting.className = "new-year-greeting";
       greeting.setAttribute("role", "status");
