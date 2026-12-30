@@ -9,6 +9,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
+  if (isHomePage) {
+    const manilaDate = Object.fromEntries(new Intl.DateTimeFormat("en", {
+      timeZone: "Asia/Manila",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    if (manilaDate.year === "2027" && manilaDate.month === "01" && manilaDate.day === "01") {
+      const greeting = document.createElement("aside");
+      greeting.className = "new-year-greeting";
+      greeting.setAttribute("role", "status");
+      greeting.setAttribute("aria-live", "polite");
+      greeting.innerHTML = "<span>Happy New Year</span><strong>Madigar Manto Tuig</strong>";
+      document.body.append(greeting);
+      window.setTimeout(() => greeting.remove(), 4000);
+    }
+  }
   const pageRoutes = new Set([
     "/featured",
     "/churches",

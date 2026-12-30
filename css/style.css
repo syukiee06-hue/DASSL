@@ -763,6 +763,43 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 .worship-socials a:hover { color: #2d6275; background: #fff; transform: translateY(-2px); }
 .worship-socials svg { width: 18px; height: 18px; fill: currentColor; }
+.new-year-greeting {
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  left: 50%;
+  width: min(520px, calc(100% - 36px));
+  padding: clamp(24px, 5vw, 44px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.6);
+  color: #fff;
+  background: #161e23;
+  box-shadow: 0 20px 70px rgba(0,0,0,.48), inset 0 0 0 5px rgba(114,184,199,.14);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: new-year-arrive .7s ease-out both;
+}
+.new-year-greeting span {
+  color: #d9f1f5;
+  font-size: clamp(.85rem, 2vw, 1rem);
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.new-year-greeting strong {
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "DM Sans", sans-serif;
+  font-size: clamp(2rem, 8vw, 4rem);
+  line-height: 1;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+@keyframes new-year-arrive {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
 .site-search-dialog {
   width: min(620px, calc(100% - 32px));
   padding: 0;
