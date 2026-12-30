@@ -1,0 +1,38 @@
+name: Windows desktop release
+
+on:
+  push:
+    tags:
+      - "desktop-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+      - name: Install desktop dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: desktop-app
+      - name: Build Windows installer
+        run: npm run dist:win
+        working-directory: desktop-app
+      - name: Prepare stable download filename
+        shell: pwsh
+        run: Copy-Item "desktop-app/dist/DASSL Desktop Hub Setup 1.0.0.exe" "desktop-app/dist/DASSL-Desktop-Hub-Setup.exe"
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$env:GITHUB_REF_NAME"
+          "desktop-app/dist/DASSL-Desktop-Hub-Setup.exe"
+          --title "DASSL Desktop Hub $env:GITHUB_REF_NAME"
+          --generate-notes

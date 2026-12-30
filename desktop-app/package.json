@@ -1,0 +1,89 @@
+{
+  "name": "dassl-desktop-hub",
+  "productName": "DASSL Desktop Hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop hub for Davao Apo Sandawa Sarili Langis Church",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.dasslchurch.desktop",
+    "productName": "DASSL Desktop Hub",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "renderer.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../assets/mount-apo-icon.png",
+        "to": "mount-apo-icon.png"
+      },
+      {
+        "from": "../images/gallery",
+        "to": "gallery/Church Gallery",
+        "filter": [
+          "**/*.jpg",
+          "**/*.jpeg",
+          "**/*.png",
+          "**/*.webp"
+        ]
+      },
+      {
+        "from": "../assets/Fellowship-Ambanza 4/Ambanza 5 PHoto",
+        "to": "gallery/Fellowship Ambanza 4",
+        "filter": [
+          "**/*.jpg",
+          "**/*.jpeg",
+          "**/*.png",
+          "**/*.webp"
+        ]
+      },
+      {
+        "from": "../assets/Sandawa",
+        "to": "gallery/Giladan",
+        "filter": [
+          "**/*.jpg",
+          "**/*.jpeg",
+          "**/*.png",
+          "**/*.webp"
+        ]
+      },
+      {
+        "from": "../images/former president.jpeg",
+        "to": "gallery/Apo Adok Puroc/former president.jpeg"
+      },
+      {
+        "from": "../images/apo-adoc-puroc-photo-2.jpg",
+        "to": "gallery/Apo Adok Puroc/apo-adoc-puroc-photo-2.jpg"
+      }
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

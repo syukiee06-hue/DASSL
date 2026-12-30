@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'; connect-src https:; object-src 'none'; base-uri 'self';"
+  >
+  <meta name="theme-color" content="#11161b">
+  <title>DASSL Desktop Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <div class="app-window">
+    <header class="titlebar">
+      <div class="titlebar-brand">
+        <img class="brand-logo" data-gallery-image="logo" alt="">
+        <div class="brand-copy">
+          <span class="brand-title">Davao Apo Sandawa Sarili Langis Church</span>
+          <span class="brand-product">Desktop Hub <span class="brand-separator">/</span> Ama, Bata, Ispirito</span>
+        </div>
+      </div>
+
+      <div class="global-search-wrap">
+        <label class="global-search" for="globalSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"></circle><path d="m16 16 4.2 4.2"></path></svg>
+          <input id="globalSearch" type="search" autocomplete="off" placeholder="Search pages, albums, and actions">
+          <kbd>Ctrl K</kbd>
+        </label>
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+
+      <div class="titlebar-utilities">
+        <div class="clock-block">
+          <time id="localTime">--:--</time>
+          <span>PHILIPPINE TIME</span>
+        </div>
+        <div class="sync-status" id="syncStatus">
+          <span class="status-dot"></span>
+          <span id="syncStatusText">Checking connection</span>
+        </div>
+        <button class="utility-icon notification-button" type="button" data-action="notifications" aria-label="Church announcements">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+          <span class="notification-dot"></span>
+        </button>
+        <div class="window-controls" aria-label="Window controls">
+          <button type="button" data-window-action="minimize" aria-label="Minimize">−</button>
+          <button type="button" data-window-action="maximize" aria-label="Maximize" id="maximizeButton">□</button>
+          <button class="close-window" type="button" data-window-action="close" aria-label="Close">×</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="motto-card">
+          <span class="motto-mark" aria-hidden="true">✦</span>
+          <div>
+            <strong>Ama, Bata, Ispirito</strong>
+          </div>
+        </div>
+
+        <p class="sidebar-heading">CHURCH HUB</p>
+        <nav class="primary-navigation" aria-label="Desktop app pages">
+          <button class="nav-item active" type="button" data-page="dashboard">
+            <span class="nav-icon" aria-hidden="true">⌂</span><span>Home Dashboard</span>
+          </button>
+          <button class="nav-item" type="button" data-page="watch">
+            <span class="nav-icon" aria-hidden="true">▶</span><span>Live Worship &amp; Watch</span>
+          </button>
+          <button class="nav-item" type="button" data-page="churches">
+            <span class="nav-icon" aria-hidden="true">⌖</span><span>Our Churches &amp; Maps</span>
+          </button>
+          <button class="nav-item" type="button" data-page="media">
+            <span class="nav-icon" aria-hidden="true">▧</span><span>Media &amp; Albums</span>
+          </button>
+          <button class="nav-item" type="button" data-page="chat">
+            <span class="nav-icon" aria-hidden="true">◌</span><span>DASSLChat Community</span>
+          </button>
+          <button class="nav-item" type="button" data-page="sites">
+            <span class="nav-icon" aria-hidden="true">◈</span><span>Apps &amp; Sites</span>
+          </button>
+          <button class="nav-item" type="button" data-page="about">
+            <span class="nav-icon" aria-hidden="true">i</span><span>About &amp; SEC Info</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="sidebar-link" type="button" data-page="about">
+            <span class="nav-icon" aria-hidden="true">◇</span><span>Privacy &amp; Cookie Settings</span>
+          </button>
+          <label class="offline-toggle-row" for="offlineToggle">
+            <span class="toggle-copy">
+              <strong>Offline-ready mode</strong>
+              <small>Keep the local dashboard available</small>
+            </span>
+            <input id="offlineToggle" type="checkbox" role="switch">
+            <span class="switch-ui" aria-hidden="true"></span>
+          </label>
+          <p class="sidebar-version">DASSL DESKTOP HUB <span>v1.0</span></p>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <div class="announcement-strip">
+          <span class="announcement-icon" aria-hidden="true">◷</span>
+          <p><strong>Local time</strong><time id="announcementTime">--:--:-- --</time><span class="announcement-separator" aria-hidden="true">•</span><span id="announcementDate">Loading date</span></p>
+        </div>
+        <section class="content-scroll" aria-live="polite">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="pageEyebrow">WELCOME TO THE CHURCH HUB</p>
+              <h1 id="pageTitle">Home Dashboard</h1>
+            </div>
+            <span class="local-ready"><span class="status-dot"></span> Local dashboard ready</span>
+          </div>
+          <div id="pageContent"></div>
+          <footer class="content-footer">
+            <span>Davao Apo Sandawa Sarili Langis Church</span>
+            <span>Ama, Bata, Ispirito</span>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

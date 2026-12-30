@@ -12,6 +12,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.SurfaceTexture;
 import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -83,7 +86,16 @@ public class MainActivity extends Activity {
     private TextView browserPageTitle;
     private TextView galleryDownloadStatus;
     private TextView nativeGalleryStatus;
+    private TextView announcementBanner;
     private final ExecutorService imageExecutor = Executors.newFixedThreadPool(4);
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable announcementClockUpdater = new Runnable() {
+        @Override
+        public void run() {
+            updateAnnouncementBanner();
+            clockHandler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,6 +134,8 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
         showPage("Home");
+        clockHandler.removeCallbacks(announcementClockUpdater);
+        clockHandler.post(announcementClockUpdater);
     }
 
     private void requestDownloadPermissions() {
@@ -206,22 +220,37 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Sunday worship: 8:30 AM & 2:00 PM", Toast.LENGTH_LONG).show()
         ));
         header.addView(createHeaderAction("⌕", "Search", view -> showSearchOptions()));
-        header.addView(createHeaderAction("●", "Profile", view -> openOnlinePage("About")));
         return header;
     }
 
     private View createAnnouncementBanner() {
-        TextView banner = createText(
-                "Mount Apo  •  Davao Apo Sandawa Sarili Langis Church  •  Sunday Service 8:30 AM",
+        announcementBanner = createText(
+                "",
                 11,
                 WHITE,
                 Gravity.CENTER,
                 true
         );
-        banner.setMaxLines(2);
-        banner.setPadding(dp(12), dp(9), dp(12), dp(9));
-        banner.setBackgroundColor(TEAL);
-        return banner;
+        announcementBanner.setMaxLines(2);
+        announcementBanner.setLineSpacing(dp(2), 1f);
+        announcementBanner.setPadding(dp(12), dp(9), dp(12), dp(9));
+        announcementBanner.setBackgroundColor(TEAL);
+        updateAnnouncementBanner();
+        return announcementBanner;
+    }
+
+    private void updateAnnouncementBanner() {
+        if (announcementBanner == null) return;
+        String label = "Local time";
+        String value = label + "  " + localTime() + "\n" + localDate();
+        SpannableString formatted = new SpannableString(value);
+        formatted.setSpan(
+                new StyleSpan(Typeface.BOLD),
+                0,
+                label.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+        announcementBanner.setText(formatted);
     }
 
     private View createHeaderAction(String glyph, String label, View.OnClickListener listener) {
@@ -229,11 +258,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(dp(34), dp(42));
         actionParams.setMargins(dp(1), 0, dp(1), 0);
         TextView icon = createText(glyph, 22, WHITE, Gravity.CENTER, true);
-        if ("Profile".equals(label)) {
-            icon.setText("S");
-            icon.setTextSize(12);
-            icon.setBackground(createRoundedDrawable(TEAL, Color.TRANSPARENT, dp(20)));
-        }
         icon.setContentDescription(label);
         icon.setOnClickListener(listener);
         action.addView(icon, new FrameLayout.LayoutParams(
@@ -1023,6 +1047,7 @@ public class MainActivity extends Activity {
         List<String> urls = new ArrayList<>();
         while (matcher.find()) {
             String path = matcher.group(1).replace("&amp;", "&");
+            if (path.matches("(?i)/?images/gallery/[^/]+\\.(jpe?g|png|webp)")) continue;
             String url = new URL(new URL(LIVE_SITE), path).toString();
             if (unique.add(url)) urls.add(url);
         }
@@ -1457,6 +1482,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        clockHandler.removeCallbacks(announcementClockUpdater);
         releaseHeroVideo();
         destroyBrowser();
         imageExecutor.shutdownNow();
