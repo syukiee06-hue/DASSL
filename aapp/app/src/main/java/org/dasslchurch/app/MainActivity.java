@@ -1,6 +1,7 @@
 package org.dasslchurch.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.Manifest;
 import android.content.Intent;
@@ -11,6 +12,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.SurfaceTexture;
+import android.graphics.Typeface;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -23,14 +25,18 @@ import android.view.MenuItem;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import java.io.InputStream;
 import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -45,18 +51,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final int CHARCOAL = Color.rgb(55, 63, 69);
+    private static final int CHARCOAL = Color.rgb(22, 28, 34);
     private static final int TEAL = Color.rgb(45, 98, 117);
     private static final int LIGHT_TEAL = Color.rgb(114, 184, 199);
-    private static final int DARK = Color.rgb(29, 36, 40);
-    private static final int CARD = Color.rgb(36, 43, 47);
+    private static final int DARK = Color.rgb(18, 24, 30);
+    private static final int CARD = Color.rgb(33, 42, 50);
     private static final int WHITE = Color.rgb(245, 247, 247);
     private static final int MUTED = Color.rgb(189, 198, 201);
     private static final String LIVE_SITE = "https://dasslweb.vercel.app/";
-    private static final String CHURCHES_URL = "https://dasslweb.vercel.app/churches.html?dassl=d885270d2e1c7089936bef067b77bf7bef7ad01c51bde92218b0b936ec4c6acb";
-    private static final String MAPS_URL = "https://dasslweb.vercel.app/maps.html?dassl=7c893cc3d863aa6bdc1c056e0aafca9eee8fde39f7afb9d3b601a35a9d425524";
-    private static final String GALLERY_URL = "https://dasslweb.vercel.app/gallery.html?dassl=349aac186436f9380647ce83dce0fa7a4b9ca363e8f9f44bc499c25da4321c40";
-    private static final String ABOUT_URL = "https://dasslweb.vercel.app/about.html?dassl=83914ee7f8f7cd07e178acecaedaea8f6c18b6c5252d7a4f269111301c5667be";
+    private static final String WATCH_URL = "https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g";
+    private static final String CHURCHES_URL = LIVE_SITE + "churches";
+    private static final String MAPS_URL = LIVE_SITE + "maps";
+    private static final String GALLERY_URL = LIVE_SITE + "gallery";
+    private static final String ABOUT_URL = LIVE_SITE + "about";
+    private static final String MESSENGER_URL = "https://m.me/61572726751216";
+    private static final String CHAT_URL = "https://dasslmchat.vercel.app/";
 
     private FrameLayout root;
     private LinearLayout pageContainer;
@@ -132,8 +141,10 @@ public class MainActivity extends Activity {
         currentPage = page;
         pageContainer.removeAllViews();
         pageContainer.addView(createHeader());
+        pageContainer.addView(createAnnouncementBanner());
         ScrollView scrollView = new ScrollView(this);
         scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setBackgroundColor(DARK);
@@ -147,41 +158,90 @@ public class MainActivity extends Activity {
                 0,
                 1
         ));
+        pageContainer.addView(createBottomNavigation());
     }
 
     private LinearLayout createHeader() {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(12), dp(8), dp(8), dp(8));
+        header.setPadding(dp(12), dp(7), dp(6), dp(7));
         header.setBackgroundColor(CHARCOAL);
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.church_logo);
-        logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        header.addView(logo, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        header.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
 
-        TextView brand = new TextView(this);
-        brand.setText("Davao Apo Sandawa\nSarili Langis Church");
-        brand.setTextColor(WHITE);
-        brand.setTextSize(12);
-        brand.setPadding(dp(10), 0, dp(10), 0);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        brand.setPadding(dp(8), 0, dp(4), 0);
+        TextView brandName = createText(
+                "Davao Apo Sandawa\nSarili Langis Church",
+                11,
+                WHITE,
+                Gravity.START,
+                true
+        );
+        brandName.setLineSpacing(0, 1f);
+        brand.addView(brandName);
+        brand.addView(createText("Ama, Bata, Ispirito", 9, LIGHT_TEAL, Gravity.START, false));
         LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1
         );
         header.addView(brand, brandParams);
-
-        Button menu = new Button(this);
-        menu.setText("☰");
-        menu.setTextColor(WHITE);
-        menu.setTextSize(24);
-        menu.setAllCaps(false);
-        menu.setBackgroundColor(CHARCOAL);
-        menu.setOnClickListener(view -> showMenu(view));
-        header.addView(menu, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        header.addView(createHeaderAction("🔔", "Notifications", view ->
+                Toast.makeText(this, "Sunday worship: 8:30 AM & 2:00 PM", Toast.LENGTH_LONG).show()
+        ));
+        header.addView(createHeaderAction("⌕", "Search", view -> showSearchOptions()));
+        header.addView(createHeaderAction("●", "Profile", view -> openOnlinePage("About")));
         return header;
+    }
+
+    private View createAnnouncementBanner() {
+        TextView banner = createText(
+                "Mount Apo  •  Davao Apo Sandawa Sarili Langis Church  •  Sunday Service 8:30 AM",
+                11,
+                WHITE,
+                Gravity.CENTER,
+                true
+        );
+        banner.setMaxLines(2);
+        banner.setPadding(dp(12), dp(9), dp(12), dp(9));
+        banner.setBackgroundColor(TEAL);
+        return banner;
+    }
+
+    private View createHeaderAction(String glyph, String label, View.OnClickListener listener) {
+        FrameLayout action = new FrameLayout(this);
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(dp(34), dp(42));
+        actionParams.setMargins(dp(1), 0, dp(1), 0);
+        TextView icon = createText(glyph, 22, WHITE, Gravity.CENTER, true);
+        if ("Profile".equals(label)) {
+            icon.setText("S");
+            icon.setTextSize(12);
+            icon.setBackground(createRoundedDrawable(TEAL, Color.TRANSPARENT, dp(20)));
+        }
+        icon.setContentDescription(label);
+        icon.setOnClickListener(listener);
+        action.addView(icon, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        if ("Notifications".equals(label)) {
+            TextView badge = createText("1", 8, WHITE, Gravity.CENTER, true);
+            badge.setBackground(createRoundedDrawable(Color.rgb(221, 63, 74), Color.TRANSPARENT, dp(10)));
+            FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
+                    dp(14),
+                    dp(14),
+                    Gravity.TOP | Gravity.END
+            );
+            action.addView(badge, badgeParams);
+        }
+        action.setLayoutParams(actionParams);
+        return action;
     }
 
     private void showMenu(View anchor) {
@@ -193,11 +253,36 @@ public class MainActivity extends Activity {
         popup.getMenu().add("About");
         popup.getMenu().add("Featured");
         popup.getMenu().add("Sites");
+        popup.getMenu().add("Apps");
+        popup.getMenu().add("Source Code");
+        popup.getMenu().add("Gallery Downloads");
         popup.setOnMenuItemClickListener((MenuItem item) -> {
-            openOnlinePage(item.getTitle().toString());
+            String title = item.getTitle().toString();
+            if ("Gallery Downloads".equals(title)) {
+                showNativeGalleryDownloads();
+            } else if ("Home".equals(title)) {
+                showPage("Home");
+            } else {
+                openOnlinePage(title);
+            }
             return true;
         });
         popup.show();
+    }
+
+    private void showSearchOptions() {
+        String[] pages = {"Home", "Churches", "Maps", "Gallery", "Featured", "Apps", "About", "Sites"};
+        new AlertDialog.Builder(this)
+                .setTitle("Find a church page")
+                .setItems(pages, (dialog, index) -> {
+                    String page = pages[index];
+                    if ("Home".equals(page)) {
+                        showPage("Home");
+                    } else {
+                        openOnlinePage(page);
+                    }
+                })
+                .show();
     }
 
     private View createPageContent(String page) {
@@ -223,10 +308,12 @@ public class MainActivity extends Activity {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setBackgroundColor(DARK);
+        page.setPadding(dp(12), dp(14), dp(12), dp(24));
 
         FrameLayout hero = new FrameLayout(this);
-        hero.setMinimumHeight(dp(420));
-        hero.setBackgroundColor(CHARCOAL);
+        hero.setBackground(createRoundedDrawable(DARK, Color.rgb(69, 84, 92), dp(18)));
+        hero.setClipToOutline(true);
+        hero.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         heroTexture = new TextureView(this);
         heroTexture.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
@@ -262,34 +349,393 @@ public class MainActivity extends Activity {
         LinearLayout heroCopy = new LinearLayout(this);
         heroCopy.setOrientation(LinearLayout.VERTICAL);
         heroCopy.setGravity(Gravity.CENTER);
-        heroCopy.setPadding(dp(24), dp(50), dp(24), dp(50));
-        addText(heroCopy, "Davao Apo Sandawa Sarili Langis Church", 12, LIGHT_TEAL, Gravity.CENTER);
-        addText(heroCopy, "Gingharian Ka Manama", 38, WHITE, Gravity.CENTER);
-        addText(heroCopy, "Madigar man kani to mga manubo, Gabata ka makkas ka balaod", 14, MUTED, Gravity.CENTER);
+        heroCopy.setPadding(dp(18), dp(28), dp(18), dp(28));
+        TextView eyebrow = createText(
+                "DAVAO APO SANDAWA SARILI LANGIS CHURCH",
+                10,
+                LIGHT_TEAL,
+                Gravity.CENTER,
+                true
+        );
+        eyebrow.setLetterSpacing(.08f);
+        heroCopy.addView(eyebrow);
+        TextView headline = createText("WELCOME HOME", 38, WHITE, Gravity.CENTER, true);
+        headline.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        headline.setLetterSpacing(.025f);
+        LinearLayout.LayoutParams headlineParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        headlineParams.setMargins(0, dp(8), 0, dp(4));
+        heroCopy.addView(headline, headlineParams);
+        TextView heroSubheading = createText(
+                "WORSHIP • COMMUNITY • FELLOWSHIP",
+                10,
+                WHITE,
+                Gravity.CENTER,
+                true
+        );
+        heroSubheading.setLetterSpacing(.08f);
+        heroCopy.addView(heroSubheading);
+        heroCopy.addView(createHeroActions());
+        TextView liveBadge = createText("●  LIVE NOW", 11, WHITE, Gravity.CENTER, true);
+        liveBadge.setPadding(dp(14), dp(7), dp(14), dp(7));
+        liveBadge.setBackground(createRoundedDrawable(Color.rgb(177, 48, 58), Color.TRANSPARENT, dp(20)));
+        LinearLayout.LayoutParams liveParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        liveParams.setMargins(0, dp(8), 0, 0);
+        heroCopy.addView(liveBadge, liveParams);
+        liveBadge.setOnClickListener(view -> openUrl(WATCH_URL, "Watch DASSL Church"));
         hero.addView(heroCopy, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        page.addView(hero);
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(360)
+        );
+        heroParams.setMargins(0, 0, 0, dp(8));
+        page.addView(hero, heroParams);
 
-        addSectionTitle(page, "Explore");
-        addActionGrid(page, new String[]{"Churches", "Maps", "Gallery", "About", "Featured", "Sites"});
-        addSectionTitle(page, "Online pages");
-        addOnlinePageGrid(page);
-        addSectionTitle(page, "Gallery downloads");
+        addHomeSectionHeader(page, "COMMUNITY & FELLOWSHIP", "View All", () -> openOnlinePage("Churches"));
+        addQuickActionGrid(page);
+
+        addHomeSectionHeader(page, "NEXT GATHERING", null, null);
+        page.addView(createGatheringCard());
+
+        addHomeSectionHeader(page, "LATEST ALBUMS", "View All", () -> openOnlinePage("Gallery"));
+        page.addView(createAlbumCarousel());
+
+        addHomeSectionHeader(page, "GALLERY DOWNLOADS", null, null);
         addNativeGalleryButton(page);
         addGalleryDownloadButton(page);
-        addSectionTitle(page, "Route map links");
+
+        addHomeSectionHeader(page, "ROUTE MAP LINKS", "Open Maps", () -> openOnlinePage("Maps"));
         addRouteMapLinkGrid(page);
-        addSectionTitle(page, "Church embedded maps");
+
+        addHomeSectionHeader(page, "CHURCH LOCATIONS", null, null);
         addChurchMapLinkGrid(page);
-        addSectionTitle(page, "Local time");
+
+        addHomeSectionHeader(page, "PHILIPPINE LOCAL TIME", null, null);
         addText(page, localTime(), 28, WHITE, Gravity.CENTER);
         addText(page, localDate(), 13, MUTED, Gravity.CENTER);
-        addSectionTitle(page, "Welcome");
+
+        addHomeSectionHeader(page, "WELCOME", null, null);
         addCard(page, "Anna Man Langun Kag Kanda Kataluwan",
                 "Asta Anna langun Kani Kalometan Pag Duwa-Duwa. Asal To Langun Kag Kangen Ka Manama Na Sabbad Butang Para Kanne Kato Ak Niko Kadigaran.");
         return page;
+    }
+
+    private View createHeroActions() {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER);
+        String[] labels = {"▶ WATCH LIVE", "CHURCHES", "GALLERY", "APPS"};
+        for (String label : labels) {
+            TextView action = createText(label, 10, WHITE, Gravity.CENTER, true);
+            action.setPadding(dp(11), dp(9), dp(11), dp(9));
+            action.setBackground(createRoundedDrawable(Color.argb(35, 255, 255, 255), WHITE, dp(22)));
+            action.setOnClickListener(view -> {
+                if (label.contains("WATCH")) {
+                    openUrl(WATCH_URL, "Watch DASSL Church");
+                } else {
+                    String page = label.contains("CHURCHES")
+                            ? "Churches"
+                            : label.contains("GALLERY") ? "Gallery" : "Apps";
+                    openOnlinePage(page);
+                }
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(38)
+            );
+            params.setMargins(dp(3), 0, dp(3), 0);
+            row.addView(action, params);
+        }
+        scroll.addView(row, new HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT
+        ));
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        scrollParams.setMargins(0, dp(18), 0, 0);
+        scroll.setLayoutParams(scrollParams);
+        return scroll;
+    }
+
+    private void addHomeSectionHeader(LinearLayout parent, String title, String actionText, Runnable action) {
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = createText(title, 13, WHITE, Gravity.START, true);
+        label.setLetterSpacing(.055f);
+        heading.addView(label, new LinearLayout.LayoutParams(0, dp(42), 1));
+        if (actionText != null) {
+            TextView viewAll = createText(actionText, 11, LIGHT_TEAL, Gravity.END | Gravity.CENTER_VERTICAL, true);
+            viewAll.setPadding(dp(8), dp(8), 0, dp(8));
+            viewAll.setOnClickListener(view -> action.run());
+            heading.addView(viewAll);
+        }
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, dp(10), 0, dp(4));
+        parent.addView(heading, params);
+    }
+
+    private void addQuickActionGrid(LinearLayout parent) {
+        String[][] actions = {
+                {"Our Churches", "⌂"},
+                {"DASSLChat", "◌"},
+                {"Events & Maps", "⌖"},
+                {"Fellowship 2026", "▧"},
+                {"Prayer Requests", "♡"},
+                {"Giladan Activities", "♧"}
+        };
+        for (int rowIndex = 0; rowIndex < 2; rowIndex++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            for (int column = 0; column < 3; column++) {
+                String[] action = actions[rowIndex * 3 + column];
+                LinearLayout tile = createActionTile(action[0], action[1]);
+                tile.setOnClickListener(view -> openQuickAction(action[0]));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        0,
+                        dp(104),
+                        1
+                );
+                params.setMargins(dp(3), dp(3), dp(3), dp(3));
+                row.addView(tile, params);
+            }
+            parent.addView(row);
+        }
+    }
+
+    private LinearLayout createActionTile(String title, String icon) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setPadding(dp(5), dp(8), dp(5), dp(8));
+        tile.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(14)));
+        TextView symbol = createText(icon, 24, LIGHT_TEAL, Gravity.CENTER, true);
+        tile.addView(symbol);
+        TextView label = createText(title, 11, WHITE, Gravity.CENTER, true);
+        label.setMaxLines(2);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        labelParams.setMargins(0, dp(4), 0, 0);
+        tile.addView(label, labelParams);
+        return tile;
+    }
+
+    private void openQuickAction(String title) {
+        switch (title) {
+            case "Our Churches":
+                openOnlinePage("Churches");
+                break;
+            case "DASSLChat":
+                openUrl(CHAT_URL, "Open DASSLChat");
+                break;
+            case "Events & Maps":
+                openOnlinePage("Maps");
+                break;
+            case "Fellowship 2026":
+                openUrl(GALLERY_URL + "#fellowship-2026-album", "FELLOWSHIP 2026 album");
+                break;
+            case "Prayer Requests":
+                openUrl(MESSENGER_URL + "?text=" + Uri.encode("Please pray for me."), "Send a prayer request");
+                break;
+            case "Giladan Activities":
+                openUrl(GALLERY_URL + "#sandawa-album", "Giladan album");
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown home action: " + title);
+        }
+    }
+
+    private View createGatheringCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(13), dp(12), dp(10), dp(12));
+        card.setBackground(createRoundedDrawable(Color.rgb(28, 36, 44), Color.rgb(53, 66, 75), dp(14)));
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        TextView time = createText("8:30 AM & 2:00 PM", 11, LIGHT_TEAL, Gravity.START, true);
+        details.addView(time);
+        TextView title = createText("Sabang Highlight & Sunday Worship", 13, WHITE, Gravity.START, true);
+        title.setMaxLines(2);
+        details.addView(title);
+        card.addView(details, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        TextView action = createText("VIEW LIVE /\nDIRECTIONS", 9, WHITE, Gravity.CENTER, true);
+        action.setPadding(dp(10), dp(10), dp(10), dp(10));
+        action.setBackground(createRoundedDrawable(TEAL, Color.TRANSPARENT, dp(12)));
+        action.setOnClickListener(view -> showGatheringOptions());
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
+                dp(104),
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        actionParams.setMargins(dp(8), 0, 0, 0);
+        card.addView(action, actionParams);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, 0, 0, dp(4));
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    private void showGatheringOptions() {
+        new AlertDialog.Builder(this)
+                .setTitle("Next gathering")
+                .setItems(new String[]{"Watch live", "Get directions"}, (dialog, index) -> {
+                    if (index == 0) {
+                        openUrl(WATCH_URL, "Watch DASSL Church");
+                    } else {
+                        openOnlinePage("Maps");
+                    }
+                })
+                .show();
+    }
+
+    private View createAlbumCarousel() {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        String[][] albums = {
+                {"FELLOWSHIP 2026", "68 Photos • 6 Videos", "fellowship-preview.jpg", GALLERY_URL + "#fellowship-2026-album"},
+                {"Giladan Album", "Moments from Giladan church", "activities-preview.jpg", GALLERY_URL + "#sandawa-album"},
+                {"Sabang Highlight", "Sunday worship moments", "worship-preview.jpg", LIVE_SITE + "featured"}
+        };
+        for (String[] album : albums) {
+            FrameLayout card = createAlbumCard(album);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(232), dp(148));
+            params.setMargins(0, 0, dp(10), 0);
+            row.addView(card, params);
+        }
+        scroll.addView(row, new HorizontalScrollView.LayoutParams(
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT,
+                HorizontalScrollView.LayoutParams.WRAP_CONTENT
+        ));
+        return scroll;
+    }
+
+    private FrameLayout createAlbumCard(String[] album) {
+        FrameLayout card = new FrameLayout(this);
+        card.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(14)));
+        card.setClipToOutline(true);
+        card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+
+        ImageView image = new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        image.setContentDescription(album[0] + " album preview");
+        card.addView(image, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        loadPreviewImage(image, album[2]);
+
+        View shade = new View(this);
+        shade.setBackgroundColor(Color.argb(112, 8, 13, 18));
+        card.addView(shade, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        TextView title = createText(album[0] + "\n" + album[1], 12, WHITE, Gravity.BOTTOM | Gravity.START, true);
+        title.setPadding(dp(12), dp(28), dp(12), dp(12));
+        card.addView(title, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        card.setOnClickListener(view -> openUrl(album[3], album[0]));
+        return card;
+    }
+
+    private void loadPreviewImage(ImageView image, String assetName) {
+        imageExecutor.execute(() -> {
+            try (InputStream input = getAssets().open(assetName)) {
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inSampleSize = 2;
+                Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
+                if (bitmap == null) {
+                    throw new IOException("Could not decode album preview: " + assetName);
+                }
+                runOnUiThread(() -> image.setImageBitmap(bitmap));
+            } catch (IOException exception) {
+                android.util.Log.e("DASSL", "Could not load album preview " + assetName, exception);
+            }
+        });
+    }
+
+    private LinearLayout createBottomNavigation() {
+        LinearLayout navigation = new LinearLayout(this);
+        navigation.setGravity(Gravity.CENTER);
+        navigation.setPadding(dp(6), dp(5), dp(6), dp(5));
+        navigation.setBackground(createRoundedDrawable(CHARCOAL, Color.rgb(49, 60, 68), dp(0)));
+        String[] labels = {"Home", "Watch", "Churches", "Gallery", "More"};
+        String[] icons = {"⌂", "▶", "♜", "▧", "•••"};
+        for (int index = 0; index < labels.length; index++) {
+            String label = labels[index];
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            int tint = "Home".equals(label) ? LIGHT_TEAL : MUTED;
+            item.addView(createText(icons[index], 19, tint, Gravity.CENTER, true));
+            item.addView(createText(label, 9, tint, Gravity.CENTER, "Home".equals(label)));
+            item.setContentDescription(label);
+            item.setOnClickListener(view -> {
+                switch (label) {
+                    case "Home":
+                        showPage("Home");
+                        break;
+                    case "Watch":
+                        openUrl(WATCH_URL, "Watch DASSL Church");
+                        break;
+                    case "Churches":
+                        openOnlinePage("Churches");
+                        break;
+                    case "Gallery":
+                        openOnlinePage("Gallery");
+                        break;
+                    default:
+                        showMenu(view);
+                        break;
+                }
+            });
+            navigation.addView(item, new LinearLayout.LayoutParams(0, dp(50), 1));
+        }
+        return navigation;
+    }
+
+    private TextView createText(String text, float size, int color, int gravity, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setGravity(gravity);
+        view.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        view.setIncludeFontPadding(false);
+        return view;
+    }
+
+    private GradientDrawable createRoundedDrawable(int color, int strokeColor, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(radius);
+        if (strokeColor != Color.TRANSPARENT) {
+            drawable.setStroke(dp(1), strokeColor);
+        }
+        return drawable;
     }
 
     private void prepareHeroVideo(SurfaceTexture texture) {
@@ -735,10 +1181,16 @@ public class MainActivity extends Activity {
                 url = ABOUT_URL;
                 break;
             case "Featured":
-                url = LIVE_SITE + "featured.html";
+                url = LIVE_SITE + "featured";
                 break;
             case "Sites":
-                url = LIVE_SITE + "sites.html";
+                url = LIVE_SITE + "sites";
+                break;
+            case "Apps":
+                url = LIVE_SITE + "apps";
+                break;
+            case "Source Code":
+                url = LIVE_SITE + "code";
                 break;
             default:
                 url = LIVE_SITE;
