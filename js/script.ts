@@ -19,6 +19,17 @@ document.addEventListener("DOMContentLoaded", (): void => {
       (byte: number): string => byte.toString(16).padStart(2, "0")
     ).join("");
   };
+  const pageRoutes: Set<string> = new Set([
+    "/featured",
+    "/churches",
+    "/maps",
+    "/gallery",
+    "/about",
+    "/apps",
+    "/sites",
+    "/code",
+    "/open-source"
+  ]);
 
   if (isHomePage && currentUrl.search) {
     currentUrl.search = "";
@@ -53,7 +64,9 @@ document.addEventListener("DOMContentLoaded", (): void => {
       link.href = targetUrl.href;
       return;
     }
-    if (!targetPage.endsWith(".html")) {
+    const targetPath: string =
+      targetUrl.pathname.replace(/\/+$/, "") || "/";
+    if (!pageRoutes.has(targetPath) && !targetPage.endsWith(".html")) {
       return;
     }
     if (targetUrl.pathname === currentUrl.pathname && targetUrl.hash) {

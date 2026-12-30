@@ -9,6 +9,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
+  const pageRoutes = new Set([
+    "/featured",
+    "/churches",
+    "/maps",
+    "/gallery",
+    "/about",
+    "/apps",
+    "/sites",
+    "/code",
+    "/open-source"
+  ]);
   const createRandomDASSLValue = () => {
     const bytes = new Uint8Array(32);
     window.crypto.getRandomValues(bytes);
@@ -34,7 +45,8 @@ document.addEventListener("DOMContentLoaded", () => {
       link.href = targetUrl.href;
       return;
     }
-    if (!targetPage.endsWith(".html")) return;
+    const targetPath = targetUrl.pathname.replace(/\/+$/, "") || "/";
+    if (!pageRoutes.has(targetPath) && !targetPage.endsWith(".html")) return;
     if (targetUrl.pathname === currentUrl.pathname && targetUrl.hash) {
       currentUrl.searchParams.forEach((value, key) => {
         if (!targetUrl.searchParams.has(key)) {
@@ -64,15 +76,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const header = document.querySelector(".site-header");
+  const headerInner = header?.querySelector(".header-inner");
   const primaryNav = document.querySelector(".primary-nav");
   if (header && primaryNav) {
     const homeLink = primaryNav.querySelector("a");
     let featuredLink = Array.from(primaryNav.querySelectorAll("a")).find(
-      (link) => new URL(link.href).pathname.endsWith("/featured.html")
+      (link) => new URL(link.href).pathname.replace(/\.html$/, "").replace(/\/+$/, "") === "/featured"
     );
     if (!featuredLink) {
       const link = document.createElement("a");
-      link.href = "featured.html";
+      link.href = "/featured";
       link.textContent = "Featured";
       featuredLink = link;
     }
@@ -89,9 +102,38 @@ document.addEventListener("DOMContentLoaded", () => {
       <a class="header-social" href="https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"></path></svg>
       </a>
+      <a class="header-social" href="https://m.me/61572726751216" target="_blank" rel="noopener noreferrer" aria-label="Messenger">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2 0.7 3.8 1.9 5.2L3 22l5-2.5c1.2.4 2.6.7 4 .7 5.5 0 10-3.8 10-8.6S17.5 2 12 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="m5.5 14 4.1-4.3 3 2.3 5.9-3.7-4.1 4.3-3-2.3-5.9 3.7Z"></path></svg>
+      </a>
     `;
       primaryNav.insertAdjacentElement("afterend", actions);
     }
+  }
+
+  if (headerInner && !headerInner.querySelector(".holiday-widget")) {
+    const holidayWidget = document.createElement("div");
+    holidayWidget.className = "holiday-widget";
+    holidayWidget.innerHTML = `
+      <button class="holiday-widget-toggle" type="button" aria-label="Open upcoming holidays" aria-expanded="false" aria-controls="holiday-widget-panel">
+        <span class="holiday-widget-summary">
+          <span class="holiday-widget-heading">UPCOMING HOLIDAYS</span>
+          <span data-holiday-next>Loading holidays...</span>
+        </span>
+      </button>
+      <section class="holiday-widget-panel" id="holiday-widget-panel" role="dialog" aria-label="Upcoming Philippine public and Christian holidays" hidden>
+        <div class="holiday-widget-panel-heading">
+          <p>Philippine public and Christian holidays</p>
+          <h2>Upcoming holidays</h2>
+        </div>
+        <ul class="holiday-widget-list" data-holiday-list></ul>
+        <p class="holiday-widget-status" role="status" aria-live="polite"></p>
+        <button class="holiday-widget-retry" type="button" data-holiday-retry hidden>Retry holiday data</button>
+        <p class="holiday-widget-source">
+          Philippine public holidays via <a href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Nager.Date</a>; Christian observances included.
+        </p>
+      </section>
+    `;
+    headerInner.append(holidayWidget);
   }
 
   if (!document.querySelector(".announcement-strip")) {
@@ -99,6 +141,277 @@ document.addEventListener("DOMContentLoaded", () => {
     announcement.className = "announcement-strip";
     announcement.innerHTML = `<p><strong>Local time</strong><time data-ph-time>Loading Philippine time…</time><time data-ph-date>Loading Philippine date…</time></p>`;
     header?.insertAdjacentElement("afterend", announcement);
+  }
+
+  const holidayWidget = headerInner?.querySelector(".holiday-widget");
+  if (holidayWidget instanceof HTMLElement) {
+    const toggle = holidayWidget.querySelector(".holiday-widget-toggle");
+    const panel = holidayWidget.querySelector(".holiday-widget-panel");
+    const nextLabel = holidayWidget.querySelector("[data-holiday-next]");
+    const holidayList = holidayWidget.querySelector("[data-holiday-list]");
+    const status = holidayWidget.querySelector(".holiday-widget-status");
+    const retryButton = holidayWidget.querySelector("[data-holiday-retry]");
+
+    if (
+      toggle instanceof HTMLButtonElement
+      && panel instanceof HTMLElement
+      && nextLabel instanceof HTMLElement
+      && holidayList instanceof HTMLElement
+      && status instanceof HTMLElement
+      && retryButton instanceof HTMLButtonElement
+    ) {
+      const holidayCache = new Map();
+      const holidayDateFormatter = new Intl.DateTimeFormat("en-PH", {
+        timeZone: "UTC",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      const getManilaDate = () => {
+        const parts = Object.fromEntries(new Intl.DateTimeFormat("en-PH", {
+          timeZone: "Asia/Manila",
+          year: "numeric",
+          month: "numeric",
+          day: "numeric"
+        }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+        return {
+          year: Number(parts.year),
+          month: Number(parts.month),
+          day: Number(parts.day)
+        };
+      };
+      const toIsoDate = (year, month, day) => (
+        `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+      );
+      const shiftIsoDate = (isoDate, days) => {
+        const shifted = new Date(`${isoDate}T00:00:00Z`);
+        shifted.setUTCDate(shifted.getUTCDate() + days);
+        return shifted.toISOString().slice(0, 10);
+      };
+      const getEasterDate = (year) => {
+        const a = year % 19;
+        const b = Math.floor(year / 100);
+        const c = year % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const value = h + l - 7 * m + 114;
+        return toIsoDate(year, Math.floor(value / 31), (value % 31) + 1);
+      };
+      const addChristianObservances = (year, addHoliday) => {
+        [
+          [toIsoDate(year, 1, 6), "Epiphany"],
+          [toIsoDate(year, 11, 1), "All Saints' Day"],
+          [toIsoDate(year, 12, 8), "Immaculate Conception"],
+          [toIsoDate(year, 12, 25), "Christmas Day"]
+        ].forEach(([date, name]) => addHoliday(date, name, "Christian"));
+
+        const easter = getEasterDate(year);
+        [
+          [shiftIsoDate(easter, -46), "Ash Wednesday"],
+          [shiftIsoDate(easter, -7), "Palm Sunday"],
+          [shiftIsoDate(easter, -3), "Maundy Thursday"],
+          [shiftIsoDate(easter, -2), "Good Friday"],
+          [shiftIsoDate(easter, -1), "Holy Saturday"],
+          [easter, "Easter Sunday"],
+          [shiftIsoDate(easter, 49), "Pentecost Sunday"]
+        ].forEach(([date, name]) => addHoliday(date, name, "Christian"));
+      };
+      const loadHolidayYear = (year) => {
+        if (holidayCache.has(year)) return holidayCache.get(year);
+
+        const request = (async () => {
+          const holidaysByDate = new Map();
+          const addHoliday = (date, name, category) => {
+            let holiday = holidaysByDate.get(date);
+            if (!holiday) {
+              holiday = { date, names: [], categories: new Set() };
+              holidaysByDate.set(date, holiday);
+            }
+            const normalizedName = name.toLowerCase();
+            const alreadyListed = holiday.names.some((existingName) => (
+              existingName.toLowerCase().includes(normalizedName)
+            ));
+            if (!alreadyListed) holiday.names.push(name);
+            holiday.categories.add(category);
+          };
+          let publicHolidayError = "";
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+
+          try {
+            const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/PH`, {
+              headers: { Accept: "application/json" },
+              signal: controller.signal
+            });
+            if (!response.ok) {
+              throw new Error(`Holiday service returned HTTP ${response.status}.`);
+            }
+            const publicHolidays = await response.json();
+            if (!Array.isArray(publicHolidays)) {
+              throw new TypeError("Holiday service returned an invalid response.");
+            }
+            publicHolidays.forEach((holiday) => {
+              if (
+                !holiday
+                || typeof holiday.date !== "string"
+                || !new RegExp(`^${year}-\\d{2}-\\d{2}$`).test(holiday.date)
+                || typeof holiday.name !== "string"
+              ) {
+                console.warn("Skipping an invalid public holiday record.", holiday);
+                return;
+              }
+              const localName = typeof holiday.localName === "string" ? holiday.localName.trim() : "";
+              const englishName = holiday.name.trim();
+              const name = localName && localName !== englishName
+                ? `${localName} (${englishName})`
+                : englishName || localName;
+              if (!name) {
+                console.warn("Skipping a public holiday record without a name.", holiday);
+                return;
+              }
+              addHoliday(holiday.date, name, "Public");
+            });
+          } catch (error) {
+            console.warn(`Could not load Philippine public holidays for ${year}.`, error);
+            publicHolidayError = `Philippine public holidays for ${year} could not be loaded. Christian observances are still shown.`;
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
+
+          addChristianObservances(year, addHoliday);
+          return {
+            holidays: Array.from(holidaysByDate.values())
+              .map((holiday) => ({ ...holiday, categories: Array.from(holiday.categories) }))
+              .sort((first, second) => first.date.localeCompare(second.date)),
+            publicHolidayError
+          };
+        })();
+        holidayCache.set(year, request);
+        return request;
+      };
+
+      let today = getManilaDate();
+      let holidayListIsOpen = false;
+      let renderVersion = 0;
+      const todayIso = () => toIsoDate(today.year, today.month, today.day);
+      const getUpcomingHolidays = async () => {
+        today = getManilaDate();
+        const currentDateIso = todayIso();
+        const years = await Promise.all([
+          loadHolidayYear(today.year),
+          loadHolidayYear(today.year + 1)
+        ]);
+        return {
+          holidays: years.flatMap((yearData) => yearData.holidays)
+            .filter((holiday) => holiday.date >= currentDateIso)
+            .sort((first, second) => first.date.localeCompare(second.date)),
+          publicHolidayErrors: years.map((yearData) => yearData.publicHolidayError).filter(Boolean)
+        };
+      };
+      const updateHolidaySummary = async () => {
+        const { holidays } = await getUpcomingHolidays();
+        const nextHoliday = holidays[0];
+        if (nextHoliday) {
+          const firstName = nextHoliday.names[0];
+          const englishName = firstName.match(/\(([^()]+)\)$/)?.[1] || firstName;
+          const date = holidayDateFormatter.format(new Date(`${nextHoliday.date}T00:00:00Z`));
+          nextLabel.textContent = `${englishName} | ${date}`;
+          toggle.setAttribute("aria-label", `Open upcoming holidays. Next holiday: ${englishName}, ${date}`);
+        } else {
+          nextLabel.textContent = "No upcoming holidays available.";
+          toggle.setAttribute("aria-label", "Open upcoming holidays. No upcoming holidays are available.");
+        }
+      };
+      const renderHolidayList = async () => {
+        const version = ++renderVersion;
+        holidayList.replaceChildren();
+        status.textContent = "Loading upcoming holidays...";
+        retryButton.hidden = true;
+
+        const { holidays, publicHolidayErrors } = await getUpcomingHolidays();
+        if (version !== renderVersion || !holidayListIsOpen) return;
+
+        const upcoming = holidays.slice(0, 10);
+        if (upcoming.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "holiday-widget-empty";
+          empty.textContent = "No upcoming holidays are listed.";
+          holidayList.append(empty);
+        } else {
+          upcoming.forEach((holiday) => {
+            const item = document.createElement("li");
+            item.className = "holiday-widget-item";
+            const date = document.createElement("time");
+            date.dateTime = holiday.date;
+            date.textContent = holidayDateFormatter.format(new Date(`${holiday.date}T00:00:00Z`));
+            const details = document.createElement("span");
+            details.className = "holiday-widget-item-details";
+            const name = document.createElement("strong");
+            name.textContent = holiday.names.join(" / ");
+            const categories = document.createElement("small");
+            categories.textContent = holiday.categories.map((category) => (
+              category === "Public" ? "PH public holiday" : "Christian observance"
+            )).join(" + ");
+            details.append(name, categories);
+            item.append(date, details);
+            holidayList.append(item);
+          });
+        }
+
+        status.textContent = publicHolidayErrors[0]
+          || "Showing the next Philippine public holidays and Christian observances.";
+        retryButton.hidden = publicHolidayErrors.length === 0;
+      };
+      const setHolidayListOpen = (isOpen) => {
+        holidayListIsOpen = isOpen;
+        panel.hidden = !isOpen;
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) void renderHolidayList();
+      };
+
+      toggle.addEventListener("click", () => setHolidayListOpen(!holidayListIsOpen));
+      retryButton.addEventListener("click", () => {
+        const currentYear = getManilaDate().year;
+        holidayCache.delete(currentYear);
+        holidayCache.delete(currentYear + 1);
+        void updateHolidaySummary();
+        void renderHolidayList();
+      });
+      document.addEventListener("click", (event) => {
+        if (event.target instanceof Node && !holidayWidget.contains(event.target)) {
+          setHolidayListOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && holidayListIsOpen) setHolidayListOpen(false);
+      });
+
+      void updateHolidaySummary().catch((error) => {
+        console.error("Could not prepare the holiday summary.", error);
+        nextLabel.textContent = "Holiday information unavailable.";
+        status.textContent = "The holiday list could not be prepared.";
+      });
+      let lastDate = todayIso();
+      window.setInterval(() => {
+        const currentDate = getManilaDate();
+        const currentDateIso = toIsoDate(currentDate.year, currentDate.month, currentDate.day);
+        if (currentDateIso !== lastDate) {
+          today = currentDate;
+          lastDate = currentDateIso;
+          void updateHolidaySummary();
+          if (holidayListIsOpen) void renderHolidayList();
+        }
+      }, 60000);
+    } else {
+      console.error("Holiday widget markup is incomplete.");
+    }
   }
 
   const searchButton = document.querySelector(".header-search-button");
@@ -116,14 +429,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const results = searchDialog.querySelector(".site-search-results");
     const pages = [
       ["Home", "/", "Welcome and latest church updates"],
-      ["Churches", "churches.html", "Our church locations"],
-      ["Maps", "maps.html", "Directions and route maps"],
-      ["Gallery", "gallery.html", "Photos and videos"],
-      ["About", "about.html", "Church history, beliefs, and leadership"],
-      ["Featured", "featured.html", "Fellowship 2026 and featured church videos"],
-      ["Apps", "apps.html", "Android and iOS app information"],
-      ["Sites", "sites.html", "Official website, social pages, and chat"],
-      ["Source Code", "code.html", "Website source and open-source information"],
+      ["Churches", "/churches", "Our church locations"],
+      ["Maps", "/maps", "Directions and route maps"],
+      ["Gallery", "/gallery", "Photos and videos"],
+      ["About", "/about", "Church history, beliefs, and leadership"],
+      ["Featured", "/featured", "Fellowship 2026 and featured church videos"],
+      ["Apps", "/apps", "Android and iOS app information"],
+      ["Sites", "/sites", "Official website, social pages, and chat"],
+      ["Source Code", "/code", "Website source and open-source information"],
       ["Facebook", "https://www.facebook.com/profile.php?id=61572726751216", "Official Facebook page"],
       ["YouTube", "https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g", "Official YouTube channel"],
       ["Messenger", "https://m.me/61572726751216", "Message the church"]
@@ -195,7 +508,6 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "Open navigation menu");
       navigation.classList.remove("is-open");
-      document.body.classList.remove("menu-open");
     };
 
     menuToggle.addEventListener("click", () => {
@@ -203,7 +515,6 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-expanded", String(!isOpen));
       menuToggle.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
       navigation.classList.toggle("is-open", !isOpen);
-      document.body.classList.toggle("menu-open", !isOpen);
     });
 
     navigation.addEventListener("click", (event) => {
@@ -214,9 +525,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const currentPage = window.location.pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   document.querySelectorAll(".primary-nav a").forEach((link) => {
-    const linkedPage = new URL(link.href).pathname.split("/").pop() || "index.html";
+    const linkedPage = new URL(link.href).pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
     if (linkedPage === currentPage) link.setAttribute("aria-current", "page");
   });
 
