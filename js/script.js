@@ -1,9 +1,11 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
-  for (let messageNumber = 1; messageNumber <= 7; messageNumber += 1) {
-    console.info(`DASSL site scripts loaded (${messageNumber}/7).`);
-  }
+  console.log(
+    "This web is for DASSL the church official website.\n"
+    + "Piya-piya ko man matag allo\n"
+    + "Translation: Ingat kayo araw araw"
+  );
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
   const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";

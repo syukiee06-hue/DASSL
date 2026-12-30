@@ -5,12 +5,15 @@ plugins {
 android {
     namespace "org.dasslchurch.app"
     compileSdk 35
+    androidResources {
+        noCompress "mp4"
+    }
 
     defaultConfig {
         applicationId "org.dasslchurch.app"
         minSdk 23
         targetSdk 34
-        versionCode 27042027
-        versionName "2.7.4.2027"
+        versionCode 27042028
+        versionName "2.7.5.2028"
     }
 }

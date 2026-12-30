@@ -898,3 +898,131 @@ body { color: #e7eaeb; background: #1d2428; }
   .cookie-consent-actions { width: 100%; justify-content: stretch; }
   .cookie-consent-actions button { flex: 1; }
 }
+
+/* Website-wide text contrast */
+p, li, dt, dd, label, legend, summary, cite, address, blockquote,
+figcaption, small, em, th, td {
+  color: #dce2e4 !important;
+}
+h1, h2, h3, h4, h5, h6, strong, b {
+  color: #fff !important;
+}
+a {
+  color: #72b8c7 !important;
+}
+a:hover {
+  color: #96d0dc !important;
+}
+button, .button, .button-small, .button-gold, .button-outline,
+.filter-button, .maps-route-button, .code-tab {
+  color: #fff !important;
+}
+input, textarea, select {
+  color: #fff !important;
+  background: #242b2f !important;
+  border-color: #59656b !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #9aa5a9 !important;
+}
+option {
+  color: #fff !important;
+  background: #242b2f !important;
+}
+.eyebrow, .eyebrow-light, .section-heading .eyebrow,
+.page-hero-content .eyebrow, .welcome-video-copy .eyebrow {
+  color: #72b8c7 !important;
+}
+.section-heading > p:last-child,
+.section-copy p:not(.eyebrow),
+.sandawa-feature-content > p:not(.eyebrow),
+.value-card > p:last-child,
+.site-card > p:not(.eyebrow),
+.church-card-content > p:not(.eyebrow),
+.maps-route-header p,
+.president-info p,
+.location-info,
+.gallery-disclaimer-content,
+.privacy-dialog-body p,
+.privacy-dialog-body li,
+.cookie-consent p {
+  color: #bdc6c9 !important;
+}
+.hero-subtitle, .hero-message, .hero-message span,
+.welcome-video-copy .lead, .welcome-video-copy > p,
+.page-hero-content > p:last-child {
+  color: #fff !important;
+}
+.primary-nav a, .header-actions a, .header-search-button,
+.site-footer a, .footer-bottom a, .footer-column a,
+.footer-brand h2, .footer-column h3 {
+  color: #fff !important;
+}
+.primary-nav a:hover, .primary-nav a[aria-current="page"],
+.site-footer a:hover, .footer-bottom a:hover, .footer-column a:hover {
+  color: #72b8c7 !important;
+}
+.text-link, .text-link:hover, .open-source-link,
+.sec-registration-verify, .location-info a {
+  color: #72b8c7 !important;
+}
+.button-gold, .button-outline, .button-small,
+.filter-button.is-active, .maps-route-button.is-active,
+.code-tab.is-active {
+  color: #fff !important;
+}
+.announcement-strip strong {
+  color: #d9f1f5 !important;
+}
+.announcement-strip time[data-ph-date] {
+  color: rgba(255,255,255,.72) !important;
+}
+.cookie-consent:not([hidden]) .cookie-consent-status:not(:empty) {
+  color: #ffb4b4 !important;
+}
+.cookie-consent-decline {
+  color: #fff !important;
+  background: #242b2f !important;
+  border-color: #59656b !important;
+}
+.privacy-dialog-close, .site-search-header button {
+  color: #fff !important;
+  background: transparent !important;
+}
+.site-search-results a span,
+.site-search-results p,
+.site-search-header label {
+  color: #bdc6c9 !important;
+}
+.site-search-results a {
+  color: #fff !important;
+}
+.site-card-featured h3, .verse-card h3,
+.site-card-featured > p:not(.eyebrow),
+.verse-card .verse-reference,
+.mission-band p, .mission-band h2, .mission-band h3 {
+  color: #fff !important;
+}
+.about-note p, .about-note cite,
+.sec-registration-copy strong,
+.sec-registration-copy > span,
+.president-info a,
+.former-president-timeline li,
+.former-president-timeline strong,
+.history-panel p,
+.history-panel li,
+.visitor-section p,
+.visitor-section li,
+.open-source-card p,
+.open-source-card li,
+.code-panel p,
+.code-output {
+  color: #dce2e4 !important;
+}
+.gallery-item > span, .gallery-folder > span,
+.gallery-folder .folder-tag {
+  color: #fff !important;
+}
+.footer-clock [data-ph-time], .footer-clock time {
+  color: #dce2e4 !important;
+}
