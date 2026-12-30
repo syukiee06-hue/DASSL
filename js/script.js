@@ -61,6 +61,82 @@ document.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", () => updatePageLink(link));
   });
 
+  const header = document.querySelector(".site-header");
+  const primaryNav = document.querySelector(".primary-nav");
+  if (header && primaryNav && !header.querySelector(".header-actions")) {
+    if (!primaryNav.querySelector('a[href="featured.html"]')) {
+      primaryNav.insertAdjacentHTML("beforeend", '<a href="featured.html">Featured</a>');
+    }
+    const actions = document.createElement("div");
+    actions.className = "header-actions";
+    const searchButtonMarkup = isHomePage ? "" : `
+      <button class="header-search-button" type="button" aria-label="Search this website" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
+      </button>`;
+    actions.innerHTML = `
+      ${searchButtonMarkup}
+      <a class="header-social" href="https://www.facebook.com/profile.php?id=61572726751216" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 8.2V6.7c0-.7.5-.9 1-.9h2V2.2L14.5 2c-3.1 0-4.1 2.3-4.1 3.8v2.4H8v3.5h2.4V22h4V11.7h2.8l.4-3.5h-3.2Z"></path></svg>
+      </a>
+      <a class="header-social" href="https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"></path></svg>
+      </a>
+    `;
+    primaryNav.insertAdjacentElement("afterend", actions);
+  }
+
+  if (!document.querySelector(".announcement-strip")) {
+    const announcement = document.createElement("div");
+    announcement.className = "announcement-strip";
+    announcement.innerHTML = `<p><strong>Local time</strong><time data-ph-time>Loading Philippine time…</time><time data-ph-date>Loading Philippine date…</time></p>`;
+    header?.insertAdjacentElement("afterend", announcement);
+  }
+
+  const searchButton = document.querySelector(".header-search-button");
+  if (searchButton && !document.querySelector(".site-search-dialog")) {
+    const searchDialog = document.createElement("dialog");
+    searchDialog.className = "site-search-dialog";
+    searchDialog.innerHTML = `
+      <form class="site-search-shell" method="dialog">
+        <div class="site-search-header"><button type="submit" aria-label="Close search">×</button></div>
+        <input id="site-search-input" class="site-search-input" type="search" aria-label="Search DASSL Church" placeholder="Search pages and actions…" autocomplete="off">
+        <div class="site-search-results" aria-live="polite"></div>
+      </form>`;
+    document.body.append(searchDialog);
+    const input = searchDialog.querySelector(".site-search-input");
+    const results = searchDialog.querySelector(".site-search-results");
+    const pages = [
+      ["Home", "/", "Welcome and latest church updates"],
+      ["Churches", "churches.html", "Our church locations"],
+      ["Maps", "maps.html", "Directions and route maps"],
+      ["Gallery", "gallery.html", "Photos and videos"],
+      ["About", "about.html", "Church history, beliefs, and leadership"],
+      ["Featured", "featured.html", "Fellowship 2026 and featured church videos"],
+      ["Apps", "apps.html", "Android and iOS app information"],
+      ["Sites", "sites.html", "Official website, social pages, and chat"],
+      ["Source Code", "code.html", "Website source and open-source information"],
+      ["Facebook", "https://www.facebook.com/profile.php?id=61572726751216", "Official Facebook page"],
+      ["YouTube", "https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g", "Official YouTube channel"],
+      ["Messenger", "https://m.me/61572726751216", "Message the church"]
+    ];
+    const renderResults = () => {
+      const query = input.value.trim().toLowerCase();
+      const matches = pages.filter((page) => page.join(" ").toLowerCase().includes(query)).slice(0, 8);
+      results.innerHTML = matches.map((page) => `<a href="${page[1]}">${page[0]}<span>${page[2]}</span></a>`).join("") || "<p>No matches found.</p>";
+      results.querySelectorAll("a[href]").forEach((link) => updatePageLink(link));
+    };
+    searchButton.addEventListener("click", () => {
+      searchDialog.showModal();
+      input.value = "";
+      renderResults();
+      input.focus();
+    });
+    input.addEventListener("input", renderResults);
+    searchDialog.addEventListener("click", (event) => {
+      if (event.target === searchDialog) searchDialog.close();
+    });
+  }
+
   document.querySelectorAll(".messenger-direct-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();

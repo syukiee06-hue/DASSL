@@ -410,8 +410,6 @@ body.lightbox-open { overflow: hidden; }
 .youtube-icon { width: 23px; height: 21px; flex: 0 0 23px; }
 .footer-column p { margin: 0; }
 .footer-column p span { display: block; color: rgba(255,255,255,.75); }
-.footer-clock [data-ph-time] { color: var(--white); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.footer-clock time { color: rgba(255,255,255,.56); font-size: .74rem; }
 .footer-sec-link { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .footer-sec-link img { width: 180px; max-width: 100%; height: auto; padding: 8px; border-radius: 8px; background: #fff; }
 .footer-sec-link span { font-size: .74rem; }
@@ -434,7 +432,6 @@ body.lightbox-open { overflow: hidden; }
   .code-file-picker { width: 100%; min-width: 0; }
   .sites-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-main { grid-template-columns: 1.3fr 1fr; gap: 35px; }
-  .footer-clock { grid-column: 1; }
   .footer-sec { grid-column: 2; }
   .church-grid { grid-template-columns: repeat(2, 1fr); }
   .belief-grid { grid-template-columns: repeat(2, 1fr); }
@@ -675,4 +672,229 @@ body { background: #fff; }
 a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var(--button-blue); }
 @media (max-width: 640px) {
   .footer-main { padding-top: 73px; }
+}
+
+/* Modern worship redesign */
+.site-header {
+  height: 88px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: #373f45;
+  box-shadow: 0 4px 22px rgba(0,0,0,.24);
+}
+.header-inner { width: min(1380px, calc(100% - 40px)); }
+.brand-name { color: #fff; }
+.logo-frame { border-color: rgba(255,255,255,.55); background: #fff; }
+.primary-nav { gap: clamp(18px, 2vw, 34px); }
+.primary-nav a { color: rgba(255,255,255,.78); font-size: .82rem; letter-spacing: .045em; text-transform: uppercase; }
+.primary-nav a::after { bottom: 20px; background: #72b8c7; }
+.primary-nav a:hover, .primary-nav a[aria-current="page"] { color: #fff; background: transparent; }
+.header-actions { display: flex; align-items: center; gap: 8px; margin-left: 18px; }
+.header-search-button, .header-social {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.header-search-button:hover, .header-social:hover { border-color: #72b8c7; background: #2d6275; }
+.header-search-button svg, .header-social svg { width: 17px; height: 17px; fill: currentColor; }
+.header-search-button svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.announcement-strip {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 8px 20px;
+  color: #fff;
+  background: #2d6275;
+  text-align: center;
+}
+.announcement-strip p { margin: 0; display: grid; gap: 2px; font-size: .76rem; letter-spacing: .055em; text-align: center; }
+.announcement-strip strong { color: #d9f1f5; }
+.announcement-strip time[data-ph-time] { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.announcement-strip time[data-ph-date] { color: rgba(255,255,255,.72); font-size: .68rem; }
+.worship-hero { min-height: calc(100vh - 130px); background: #172126 url("../326856.avif") center 48%/cover no-repeat; }
+.worship-hero::before {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(45,98,117,.16), rgba(10,15,18,.52) 55%, rgba(7,10,12,.86)),
+    linear-gradient(180deg, rgba(10,15,18,.35), rgba(10,15,18,.72));
+}
+.worship-hero-content { width: min(1050px, calc(100% - 40px)); padding: 92px 0 130px; text-align: center; }
+.worship-hero h1 {
+  max-width: none;
+  margin: 0 auto 16px;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "DM Sans", sans-serif;
+  font-size: clamp(4.2rem, 9vw, 8.4rem);
+  font-weight: 900;
+  line-height: .92;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.worship-hero .hero-subtitle { margin: 0 auto 30px; color: rgba(255,255,255,.82); font-family: var(--sans); font-size: clamp(.92rem, 1.8vw, 1.1rem); letter-spacing: .055em; }
+.worship-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.worship-ghost {
+  min-width: 104px;
+  min-height: 43px;
+  padding: 0 18px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 0;
+  color: #fff;
+  background: rgba(20,28,32,.12);
+  font-size: .74rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.worship-ghost:hover { border-color: #72b8c7; color: #fff; background: #2d6275; box-shadow: none; transform: translateY(-2px); }
+.worship-socials { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
+.worship-socials a {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255,255,255,.08);
+  transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+.worship-socials a:hover { color: #2d6275; background: #fff; transform: translateY(-2px); }
+.worship-socials svg { width: 18px; height: 18px; fill: currentColor; }
+.site-search-dialog {
+  width: min(620px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid #465055;
+  border-radius: 5px;
+  color: #fff;
+  background: #242b2f;
+  box-shadow: 0 25px 80px rgba(0,0,0,.55);
+}
+.site-search-dialog::backdrop { background: rgba(5,8,10,.78); }
+.site-search-shell { padding: 22px; }
+.site-search-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.site-search-header label { font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.site-search-header button { margin-left: auto; border: 0; color: #fff; background: transparent; font-size: 1.7rem; cursor: pointer; }
+.site-search-input { width: 100%; padding: 13px 14px; border: 1px solid #59656b; border-radius: 3px; color: #fff; background: #373f45; outline: none; }
+.site-search-input:focus { border-color: #72b8c7; }
+.site-search-results { display: grid; gap: 7px; margin-top: 14px; }
+.site-search-results a { display: grid; padding: 11px 13px; border: 1px solid #465055; color: #fff; background: #2d3438; }
+.site-search-results a:hover { border-color: #72b8c7; background: #2d6275; }
+.site-search-results a span { color: #bdc7ca; font-size: .77rem; }
+.site-search-results p { margin: 10px 0 0; color: #bdc7ca; }
+body { color: #e7eaeb; background: #1d2428; }
+.section-cream, .section-white, .sandawa-feature, .facebook-updates-section, .featured-section,
+.section-cream .content-grid, .section-white .content-grid { background: #1d2428; }
+.section-white { border-top: 1px solid #323c40; }
+.section-heading h2, .section-copy h2, .visitor-content h2, .sandawa-feature-content h3,
+.church-card h3, .value-card h3, .site-card h3, .maps-route-header h2, .sandawa-map h3,
+.president-info h3, .footer-brand h2 { color: #f3f5f5; }
+.section-heading > p:last-child, .section-copy p:not(.eyebrow), .sandawa-feature-content > p:not(.eyebrow),
+.value-card > p:last-child, .site-card > p:not(.eyebrow), .church-card-content > p:not(.eyebrow),
+.maps-route-header p, .president-info p, .location-info { color: #b8c1c4; }
+.eyebrow, .eyebrow-light { color: #72b8c7; }
+.sandawa-feature-card, .church-card, .value-card, .site-card, .maps-route-card,
+.facebook-updates-card, .featured-video, .sandawa-map, .president-card, .about-note,
+.sec-registration, .visitor-section, .history-panel { border-color: #465055; background: #242b2f; box-shadow: none; }
+.sandawa-feature-content, .church-card-content, .value-card, .site-card, .president-info,
+.maps-route-header, .maps-route-footer, .facebook-updates-link, .featured-video-link,
+.featured-highlight h3, .featured-facebook-post h3, .featured-post-theme,
+.gallery-disclaimer-content, .sec-registration-content, .about-note, .visitor-content { color: #dce2e4; background: #242b2f; }
+.sandawa-feature-card > .photo-link img, .church-card > .photo-link img { filter: saturate(.9) contrast(1.05); }
+.featured-video { background: #242b2f; }
+.site-card-featured, .verse-card, .mission-band, .sites-consent-card, .site-footer,
+.page-hero, .welcome-video { background-color: #373f45; }
+.site-footer { color: #bdc6c9; background: #373f45; }
+.footer-column h3, .footer-column a:hover, .footer-column .social-link:hover { color: #72b8c7; }
+.footer-column a, .footer-brand p, .footer-column p { color: #bdc6c9; }
+.footer-bottom { border-top-color: #59656b; }
+.button-gold { color: #fff; background: #2d6275; }
+.button-gold:hover { background: #347991; }
+.button-outline, .button-small { border-color: #72b8c7; color: #fff; background: transparent; }
+.button-outline:hover, .button-small:hover { color: #fff; background: #2d6275; }
+.text-link, .text-link:hover { color: #72b8c7; }
+.page-hero::before { background: linear-gradient(180deg, rgba(16,22,25,.48), rgba(16,22,25,.82)); }
+.welcome-video-overlay { background: rgba(20,28,32,.35); }
+.welcome-video-copy { mix-blend-mode: normal; }
+.gallery-item, .gallery-folder { background: #2d3438; }
+.filter-button, .maps-route-button, .code-tab { border-color: #59656b; color: #dce2e4; background: #242b2f; }
+.filter-button:hover, .filter-button.is-active, .maps-route-button:hover,
+.maps-route-button.is-active, .code-tab.is-active { border-color: #72b8c7; color: #fff; background: #2d6275; }
+.code-panel, .code-output, .code-panel-header, .history-panel { border-color: #465055; background: #242b2f; }
+.code-panel-header { color: #bdc6c9; }
+.code-panel-header strong, .code-output, .code-line-number { color: #e7eaeb; }
+.privacy-dialog, .cookie-consent { color: #e7eaeb; background: #242b2f; }
+.cookie-consent:not([hidden]) {
+  border-color: #465055;
+  color: #e7eaeb;
+  background: #242b2f;
+  box-shadow: 0 16px 48px rgba(0,0,0,.42);
+}
+.cookie-consent:not([hidden]) h2 { color: #fff; }
+.cookie-consent:not([hidden]) p { color: #bdc6c9; }
+.cookie-consent:not([hidden]) .cookie-consent-status:not(:empty) { color: #ffb4b4; }
+.privacy-dialog-shell, .privacy-dialog-body, .privacy-dialog-header, .privacy-dialog-footer { background: #242b2f; }
+.privacy-dialog-body p, .privacy-dialog-body li, .cookie-consent p { color: #bdc6c9; }
+.privacy-dialog-header h2, .privacy-dialog-body h3, .cookie-consent h2 { color: #fff; }
+.messenger-direct-input { color: #fff; background: #242b2f; border-color: #59656b; }
+.messenger-direct-button { color: #fff; background: #2d6275; }
+@media (max-width: 900px) {
+  .header-inner { width: calc(100% - 30px); }
+  .brand { order: 0; }
+  .header-actions { order: 2; }
+  .menu-toggle { order: 3; }
+  .primary-nav { gap: 0; }
+  .primary-nav.is-open { background: #373f45; }
+  .primary-nav a { color: #fff; }
+  .header-actions { margin-left: auto; }
+  .menu-toggle span { background: #fff; }
+  .menu-toggle { display: block; position: relative; z-index: 12; }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+  .primary-nav {
+    position: fixed;
+    z-index: 11;
+    inset: 88px 0 0;
+    height: auto;
+    padding: 30px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #373f45;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .2s ease, visibility .2s ease, transform .2s ease;
+  }
+  .primary-nav.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
+  .primary-nav a { height: auto; padding: 17px 4px; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 1rem; }
+  .primary-nav a::after { display: none; }
+}
+@media (max-width: 640px) {
+  .site-header { height: 76px; }
+  .header-inner { width: calc(100% - 24px); }
+  .brand-name { font-size: .74rem; }
+  .logo-frame { width: 50px; height: 50px; flex-basis: 50px; }
+  .header-actions { gap: 5px; margin-left: auto; }
+  .header-social { display: none; }
+  .primary-nav { inset: 76px 0 0; }
+  .announcement-strip { min-height: 48px; padding: 7px 14px; }
+  .announcement-strip p { font-size: .66rem; line-height: 1.45; }
+  .worship-hero { min-height: calc(100svh - 124px); }
+  .worship-hero-content { width: calc(100% - 28px); padding: 78px 0 110px; }
+  .worship-hero h1 { font-size: clamp(3.35rem, 16vw, 5.2rem); }
+  .worship-hero .hero-subtitle { line-height: 1.5; }
+  .worship-actions { gap: 8px; }
+  .worship-ghost { min-width: calc(50% - 5px); }
+  .worship-ghost:last-child { min-width: 55%; }
+  .worship-socials { margin-top: 20px; }
+  .cookie-consent:not([hidden]) { right: 10px; left: 10px; width: calc(100% - 20px); padding: 18px; }
+  .cookie-consent-copy { width: 100%; }
+  .cookie-consent-actions { width: 100%; justify-content: stretch; }
+  .cookie-consent-actions button { flex: 1; }
 }
