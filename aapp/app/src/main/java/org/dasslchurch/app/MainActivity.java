@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
@@ -35,6 +34,14 @@ import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.webkit.DownloadListener;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.URLUtil;
 
 import java.io.InputStream;
 import java.io.IOException;
@@ -72,6 +79,8 @@ public class MainActivity extends Activity {
     private String currentPage = "Home";
     private MediaPlayer mediaPlayer;
     private TextureView heroTexture;
+    private WebView browserWebView;
+    private TextView browserPageTitle;
     private TextView galleryDownloadStatus;
     private TextView nativeGalleryStatus;
     private final ExecutorService imageExecutor = Executors.newFixedThreadPool(4);
@@ -138,6 +147,7 @@ public class MainActivity extends Activity {
             openOnlinePage(page);
             return;
         }
+        destroyBrowser();
         currentPage = page;
         pageContainer.removeAllViews();
         pageContainer.addView(createHeader());
@@ -812,6 +822,7 @@ public class MainActivity extends Activity {
 
     private void showNativeGalleryDownloads() {
         releaseHeroVideo();
+        destroyBrowser();
         currentPage = "Gallery Downloads";
         pageContainer.removeAllViews();
         pageContainer.addView(createHeader());
@@ -1199,9 +1210,177 @@ public class MainActivity extends Activity {
         openUrl(url, "Open " + page + " online");
     }
 
-    private void openUrl(String url, String chooserTitle) {
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        startActivity(Intent.createChooser(intent, chooserTitle));
+    private void openUrl(String url, String pageTitle) {
+        Uri uri = Uri.parse(url);
+        if (!"https".equalsIgnoreCase(uri.getScheme())) {
+            Toast.makeText(this, "Only secure web links can open in the app.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        showInternalBrowser(uri.toString(), pageTitle);
+    }
+
+    private void showInternalBrowser(String url, String pageTitle) {
+        releaseHeroVideo();
+        destroyBrowser();
+        currentPage = "Browser";
+        pageContainer.removeAllViews();
+        pageContainer.addView(createHeader());
+
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(8), dp(5), dp(8), dp(5));
+        toolbar.setBackgroundColor(Color.rgb(28, 36, 44));
+
+        TextView back = createBrowserControl("‹", "Back", view -> {
+            if (browserWebView != null && browserWebView.canGoBack()) {
+                browserWebView.goBack();
+            } else {
+                showPage("Home");
+            }
+        });
+        toolbar.addView(back, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        browserPageTitle = createText(pageTitle, 13, WHITE, Gravity.CENTER_VERTICAL, true);
+        browserPageTitle.setSingleLine(true);
+        browserPageTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1
+        );
+        titleParams.setMargins(dp(8), 0, dp(4), 0);
+        toolbar.addView(browserPageTitle, titleParams);
+        toolbar.addView(createBrowserControl("↻", "Refresh", view -> {
+            if (browserWebView != null) browserWebView.reload();
+        }), new LinearLayout.LayoutParams(dp(42), dp(42)));
+        toolbar.addView(createBrowserControl("⌂", "Home", view -> showPage("Home")),
+                new LinearLayout.LayoutParams(dp(42), dp(42)));
+        pageContainer.addView(toolbar);
+
+        WebView webView = new WebView(this);
+        browserWebView = webView;
+        webView.setBackgroundColor(Color.WHITE);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return blockUnsupportedScheme(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String targetUrl) {
+                return blockUnsupportedScheme(Uri.parse(targetUrl));
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String targetUrl, Bitmap favicon) {
+                updateBrowserTitle(view, pageTitle);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String targetUrl) {
+                updateBrowserTitle(view, pageTitle);
+            }
+
+            @Override
+            public void onReceivedError(
+                    WebView view,
+                    WebResourceRequest request,
+                    WebResourceError error
+            ) {
+                if (request.isForMainFrame()) {
+                    if (browserPageTitle != null) browserPageTitle.setText("Page unavailable");
+                    Toast.makeText(
+                            MainActivity.this,
+                            "The page could not load. Check your connection and refresh.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onReceivedTitle(WebView view, String title) {
+                if (view == browserWebView && browserPageTitle != null
+                        && title != null && !title.trim().isEmpty()) {
+                    browserPageTitle.setText(title);
+                }
+            }
+        });
+        webView.setDownloadListener((downloadUrl, userAgent, contentDisposition, mimeType, contentLength) ->
+                queueBrowserDownload(downloadUrl, userAgent, contentDisposition, mimeType)
+        );
+        pageContainer.addView(webView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1
+        ));
+        pageContainer.addView(createBottomNavigation());
+        webView.loadUrl(url);
+    }
+
+    private TextView createBrowserControl(String glyph, String description, View.OnClickListener listener) {
+        TextView control = createText(glyph, 23, WHITE, Gravity.CENTER, true);
+        control.setContentDescription(description);
+        control.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(21)));
+        control.setOnClickListener(listener);
+        return control;
+    }
+
+    private boolean blockUnsupportedScheme(Uri uri) {
+        if ("https".equalsIgnoreCase(uri.getScheme())) return false;
+        Toast.makeText(this, "This link cannot open inside the app.", Toast.LENGTH_LONG).show();
+        return true;
+    }
+
+    private void updateBrowserTitle(WebView view, String fallbackTitle) {
+        if (view != browserWebView || browserPageTitle == null) return;
+        String title = view.getTitle();
+        if (title == null || title.trim().isEmpty()) {
+            String host = Uri.parse(view.getUrl()).getHost();
+            title = host == null ? fallbackTitle : host;
+        }
+        browserPageTitle.setText(title);
+    }
+
+    private void queueBrowserDownload(
+            String url,
+            String userAgent,
+            String contentDisposition,
+            String mimeType
+    ) {
+        try {
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (manager == null) throw new IllegalStateException("Download service is unavailable.");
+            String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle(fileName);
+            request.setDescription("Downloading from DASSL Church");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            manager.enqueue(request);
+            Toast.makeText(this, "Download started: " + fileName, Toast.LENGTH_LONG).show();
+        } catch (RuntimeException exception) {
+            android.util.Log.e("DASSL", "Could not start the in-app browser download.", exception);
+            Toast.makeText(this, "Download could not start.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void destroyBrowser() {
+        if (browserWebView != null) {
+            browserWebView.stopLoading();
+            browserWebView.destroy();
+            browserWebView = null;
+        }
+        browserPageTitle = null;
     }
 
     private GradientDrawable createGhostDrawable() {
@@ -1265,6 +1444,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if ("Browser".equals(currentPage) && browserWebView != null && browserWebView.canGoBack()) {
+            browserWebView.goBack();
+            return;
+        }
         if (!"Home".equals(currentPage)) {
             showPage("Home");
         } else {
@@ -1275,6 +1458,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         releaseHeroVideo();
+        destroyBrowser();
+        imageExecutor.shutdownNow();
         super.onDestroy();
     }
 }
