@@ -29,14 +29,18 @@ import android.view.TextureView;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
+import android.text.InputType;
 import android.widget.LinearLayout;
+import android.widget.MediaController;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 import android.webkit.DownloadListener;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -61,6 +65,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
+    private static final class GalleryMedia {
+        private final String url;
+        private final boolean video;
+
+        private GalleryMedia(String url, boolean video) {
+            this.url = url;
+            this.video = video;
+        }
+    }
+
     private static final int CHARCOAL = Color.rgb(22, 28, 34);
     private static final int TEAL = Color.rgb(45, 98, 117);
     private static final int LIGHT_TEAL = Color.rgb(114, 184, 199);
@@ -84,8 +98,10 @@ public class MainActivity extends Activity {
     private TextureView heroTexture;
     private WebView browserWebView;
     private TextView browserPageTitle;
-    private TextView galleryDownloadStatus;
     private TextView nativeGalleryStatus;
+    private TextView galleryLinkStatus;
+    private TextView heroMuteButton;
+    private boolean heroVideoMuted = true;
     private TextView announcementBanner;
     private final ExecutorService imageExecutor = Executors.newFixedThreadPool(4);
     private final Handler clockHandler = new Handler(Looper.getMainLooper());
@@ -157,7 +173,7 @@ public class MainActivity extends Activity {
 
     private void showPage(String page) {
         releaseHeroVideo();
-        if (!"Home".equals(page)) {
+        if (!"Home".equals(page) && !"Gallery".equals(page)) {
             openOnlinePage(page);
             return;
         }
@@ -165,7 +181,9 @@ public class MainActivity extends Activity {
         currentPage = page;
         pageContainer.removeAllViews();
         pageContainer.addView(createHeader());
-        pageContainer.addView(createAnnouncementBanner());
+        if ("Home".equals(page)) {
+            pageContainer.addView(createAnnouncementBanner());
+        }
         ScrollView scrollView = new ScrollView(this);
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
@@ -197,15 +215,6 @@ public class MainActivity extends Activity {
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         header.addView(logo, new LinearLayout.LayoutParams(dp(44), dp(44)));
 
-        LinearLayout platformLogos = new LinearLayout(this);
-        platformLogos.setOrientation(LinearLayout.HORIZONTAL);
-        platformLogos.setGravity(Gravity.CENTER);
-        platformLogos.setContentDescription("Windows platform logo");
-        addPlatformLogo(platformLogos, R.drawable.ic_windows_logo, "Windows");
-        LinearLayout.LayoutParams platformLogoParams = new LinearLayout.LayoutParams(dp(20), dp(32));
-        platformLogoParams.setMargins(dp(3), 0, dp(2), 0);
-        header.addView(platformLogos, platformLogoParams);
-
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
         brand.setPadding(dp(8), 0, dp(4), 0);
@@ -225,23 +234,8 @@ public class MainActivity extends Activity {
                 1
         );
         header.addView(brand, brandParams);
-        header.addView(createHeaderAction("🔔", "Notifications", view ->
-                Toast.makeText(this, "Sunday worship: 8:30 AM & 2:00 PM", Toast.LENGTH_LONG).show()
-        ));
         header.addView(createHeaderAction("⌕", "Search", view -> showSearchOptions()));
         return header;
-    }
-
-    private void addPlatformLogo(LinearLayout container, int drawableResource, String label) {
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(drawableResource);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logo.setContentDescription(label);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(14), dp(14));
-        if (container.getChildCount() > 0) {
-            params.setMargins(dp(4), 0, 0, 0);
-        }
-        container.addView(logo, params);
     }
 
     private View createAnnouncementBanner() {
@@ -285,16 +279,6 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        if ("Notifications".equals(label)) {
-            TextView badge = createText("1", 8, WHITE, Gravity.CENTER, true);
-            badge.setBackground(createRoundedDrawable(Color.rgb(221, 63, 74), Color.TRANSPARENT, dp(10)));
-            FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
-                    dp(14),
-                    dp(14),
-                    Gravity.TOP | Gravity.END
-            );
-            action.addView(badge, badgeParams);
-        }
         action.setLayoutParams(actionParams);
         return action;
     }
@@ -310,13 +294,10 @@ public class MainActivity extends Activity {
         popup.getMenu().add("Sites");
         popup.getMenu().add("Apps");
         popup.getMenu().add("Source Code");
-        popup.getMenu().add("Gallery Downloads");
         popup.setOnMenuItemClickListener((MenuItem item) -> {
             String title = item.getTitle().toString();
-            if ("Gallery Downloads".equals(title)) {
-                showNativeGalleryDownloads();
-            } else if ("Home".equals(title)) {
-                showPage("Home");
+            if ("Home".equals(title) || "Gallery".equals(title)) {
+                showPage(title);
             } else {
                 openOnlinePage(title);
             }
@@ -333,6 +314,8 @@ public class MainActivity extends Activity {
                     String page = pages[index];
                     if ("Home".equals(page)) {
                         showPage("Home");
+                    } else if ("Gallery".equals(page)) {
+                        showPage("Gallery");
                     } else {
                         openOnlinePage(page);
                     }
@@ -447,6 +430,29 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
+        heroMuteButton = createText("UNMUTE", 10, WHITE, Gravity.CENTER, true);
+        heroMuteButton.setPadding(dp(12), dp(8), dp(12), dp(8));
+        heroMuteButton.setBackground(createRoundedDrawable(
+                Color.argb(190, 22, 28, 34),
+                Color.rgb(114, 184, 199),
+                dp(20)
+        ));
+        updateHeroMuteButton();
+        heroMuteButton.setOnClickListener(view -> {
+            heroVideoMuted = !heroVideoMuted;
+            updateHeroMuteButton();
+            if (mediaPlayer != null) {
+                float volume = heroVideoMuted ? 0f : 1f;
+                mediaPlayer.setVolume(volume, volume);
+            }
+        });
+        FrameLayout.LayoutParams muteButtonParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                dp(38),
+                Gravity.TOP | Gravity.END
+        );
+        muteButtonParams.setMargins(0, dp(12), dp(12), 0);
+        hero.addView(heroMuteButton, muteButtonParams);
         LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(360)
@@ -460,18 +466,8 @@ public class MainActivity extends Activity {
         addHomeSectionHeader(page, "NEXT GATHERING", null, null);
         page.addView(createGatheringCard());
 
-        addHomeSectionHeader(page, "LATEST ALBUMS", "View All", () -> openOnlinePage("Gallery"));
+        addHomeSectionHeader(page, "LATEST ALBUMS", "View All", () -> showPage("Gallery"));
         page.addView(createAlbumCarousel());
-
-        addHomeSectionHeader(page, "GALLERY DOWNLOADS", null, null);
-        addNativeGalleryButton(page);
-        addGalleryDownloadButton(page);
-
-        addHomeSectionHeader(page, "ROUTE MAP LINKS", "Open Maps", () -> openOnlinePage("Maps"));
-        addRouteMapLinkGrid(page);
-
-        addHomeSectionHeader(page, "CHURCH LOCATIONS", null, null);
-        addChurchMapLinkGrid(page);
 
         addHomeSectionHeader(page, "PHILIPPINE LOCAL TIME", null, null);
         addText(page, localTime(), 28, WHITE, Gravity.CENTER);
@@ -500,7 +496,11 @@ public class MainActivity extends Activity {
                     String page = label.contains("CHURCHES")
                             ? "Churches"
                             : label.contains("GALLERY") ? "Gallery" : "Apps";
-                    openOnlinePage(page);
+                    if ("Gallery".equals(page)) {
+                        showPage(page);
+                    } else {
+                        openOnlinePage(page);
+                    }
                 }
             });
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -668,13 +668,13 @@ public class MainActivity extends Activity {
         scroll.setHorizontalScrollBarEnabled(false);
         LinearLayout row = new LinearLayout(this);
         String[][] albums = {
-                {"FELLOWSHIP 2026", "68 Photos • 6 Videos", "fellowship-preview.jpg", GALLERY_URL + "#fellowship-2026-album"},
-                {"Giladan Album", "Moments from Giladan church", "activities-preview.jpg", GALLERY_URL + "#sandawa-album"},
-                {"Sabang Highlight", "Sunday worship moments", "worship-preview.jpg", LIVE_SITE + "featured"}
+                {"FELLOWSHIP 2026", "68 photos • 6 videos", "fellowship-2026-album"},
+                {"Giladan Album", "19 photos • 2 videos", "sandawa-album"},
+                {"Sabang Highlight", "Watch the featured video", "video"}
         };
         for (String[] album : albums) {
-            FrameLayout card = createAlbumCard(album);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(232), dp(148));
+            LinearLayout card = createAlbumCard(album);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(232), dp(120));
             params.setMargins(0, 0, dp(10), 0);
             row.addView(card, params);
         }
@@ -685,51 +685,29 @@ public class MainActivity extends Activity {
         return scroll;
     }
 
-    private FrameLayout createAlbumCard(String[] album) {
-        FrameLayout card = new FrameLayout(this);
+    private LinearLayout createAlbumCard(String[] album) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(14), dp(14), dp(14));
         card.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(14)));
-        card.setClipToOutline(true);
-        card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-
-        ImageView image = new ImageView(this);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setContentDescription(album[0] + " album preview");
-        card.addView(image, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        loadPreviewImage(image, album[2]);
-
-        View shade = new View(this);
-        shade.setBackgroundColor(Color.argb(112, 8, 13, 18));
-        card.addView(shade, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        TextView title = createText(album[0] + "\n" + album[1], 12, WHITE, Gravity.BOTTOM | Gravity.START, true);
-        title.setPadding(dp(12), dp(28), dp(12), dp(12));
-        card.addView(title, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-        ));
-        card.setOnClickListener(view -> openUrl(album[3], album[0]));
-        return card;
-    }
-
-    private void loadPreviewImage(ImageView image, String assetName) {
-        imageExecutor.execute(() -> {
-            try (InputStream input = getAssets().open(assetName)) {
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inSampleSize = 2;
-                Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
-                if (bitmap == null) {
-                    throw new IOException("Could not decode album preview: " + assetName);
-                }
-                runOnUiThread(() -> image.setImageBitmap(bitmap));
-            } catch (IOException exception) {
-                android.util.Log.e("DASSL", "Could not load album preview " + assetName, exception);
+        card.addView(createText(album[0], 14, WHITE, Gravity.START, true));
+        TextView description = createText(album[1], 12, LIGHT_TEAL, Gravity.START, false);
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        descriptionParams.setMargins(0, dp(6), 0, 0);
+        card.addView(description, descriptionParams);
+        card.setContentDescription(album[0] + ". " + album[1]);
+        card.setOnClickListener(view -> {
+            if ("video".equals(album[2])) {
+                openUrl("https://www.youtube.com/watch?v=Zh7IrKR45Qw", album[0]);
+            } else {
+                showNativeAlbumGallery(album[0], album[2]);
             }
         });
+        return card;
     }
 
     private LinearLayout createBottomNavigation() {
@@ -760,7 +738,7 @@ public class MainActivity extends Activity {
                         openOnlinePage("Churches");
                         break;
                     case "Gallery":
-                        openOnlinePage("Gallery");
+                        showPage("Gallery");
                         break;
                     default:
                         showMenu(view);
@@ -797,7 +775,7 @@ public class MainActivity extends Activity {
         try {
             releaseHeroVideo();
             mediaPlayer = new MediaPlayer();
-            AssetFileDescriptor descriptor = getAssets().openFd("welcome-background.mp4");
+            AssetFileDescriptor descriptor = getAssets().openFd("fellowship-2026-video-1.mp4");
             mediaPlayer.setDataSource(
                     descriptor.getFileDescriptor(),
                     descriptor.getStartOffset(),
@@ -807,11 +785,25 @@ public class MainActivity extends Activity {
             mediaPlayer.setSurface(new Surface(texture));
             mediaPlayer.setLooping(true);
             mediaPlayer.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
-            mediaPlayer.setOnPreparedListener(player -> player.start());
+            mediaPlayer.setVolume(heroVideoMuted ? 0f : 1f, heroVideoMuted ? 0f : 1f);
+            mediaPlayer.setOnPreparedListener(MediaPlayer::start);
+            mediaPlayer.setOnErrorListener((player, what, extra) -> {
+                android.util.Log.e("DASSL", "Background video playback failed: " + what + ", " + extra);
+                return false;
+            });
             mediaPlayer.prepareAsync();
-        } catch (IOException ignored) {
+        } catch (IOException exception) {
+            android.util.Log.e("DASSL", "Could not load Fellowship 2026 background video", exception);
             releaseHeroVideo();
         }
+    }
+
+    private void updateHeroMuteButton() {
+        if (heroMuteButton == null) return;
+        heroMuteButton.setText(heroVideoMuted ? "UNMUTE" : "MUTE");
+        heroMuteButton.setContentDescription(
+                heroVideoMuted ? "Unmute background video" : "Mute background video"
+        );
     }
 
     private void releaseHeroVideo() {
@@ -841,34 +833,179 @@ public class MainActivity extends Activity {
 
     private View createGalleryPage() {
         LinearLayout page = pageBase("Gallery");
-        addGalleryDownloadButton(page);
-        addCard(page, "Youth Camp", "Youth camp photos and videos");
-        addCard(page, "FELLOWSHIP 2026", "68 photos and 6 videos");
-        addCard(page, "Sandawa", "Church photos and moments");
-        addCard(page, "Giladan", "Giladan activities");
-        return page;
-    }
-
-    private void addNativeGalleryButton(LinearLayout parent) {
-        Button gallery = new Button(this);
-        gallery.setText("Open gallery downloads");
-        gallery.setTextColor(WHITE);
-        gallery.setAllCaps(true);
-        gallery.setTextSize(12);
-        gallery.setBackground(createGhostDrawable());
-        gallery.setOnClickListener(view -> showNativeGalleryDownloads());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+        addText(page, "Paste a copied DASSL album, photo, or video link to open and download it in the app.", 13, LIGHT_TEAL, Gravity.START);
+        EditText linkInput = new EditText(this);
+        linkInput.setSingleLine(true);
+        linkInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        linkInput.setHint("Paste DASSL gallery link");
+        linkInput.setHintTextColor(MUTED);
+        linkInput.setTextColor(WHITE);
+        linkInput.setPadding(dp(12), dp(8), dp(12), dp(8));
+        linkInput.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(10)));
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(52)
         );
-        params.setMargins(dp(20), dp(12), dp(20), dp(8));
-        parent.addView(gallery, params);
+        inputParams.setMargins(0, dp(12), 0, dp(8));
+        page.addView(linkInput, inputParams);
+        Button openLink = new Button(this);
+        openLink.setText("Open pasted link");
+        openLink.setTextColor(WHITE);
+        openLink.setAllCaps(true);
+        openLink.setTextSize(12);
+        openLink.setBackground(createGhostDrawable());
+        openLink.setOnClickListener(view -> openPastedGalleryLink(linkInput.getText().toString()));
+        page.addView(openLink, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(48)
+        ));
+        galleryLinkStatus = new TextView(this);
+        galleryLinkStatus.setTextColor(MUTED);
+        galleryLinkStatus.setTextSize(12);
+        galleryLinkStatus.setPadding(0, dp(4), 0, dp(8));
+        page.addView(galleryLinkStatus);
+        addText(page, "All website gallery albums", 18, WHITE, Gravity.START);
+        String[][] albums = {
+                {"Youthcamp", "Ambanza 2 • 4 photos", "youthcamp-album"},
+                {"Fellowship", "Ambanza 4 • 1 photo • 3 videos", "fellowship-album"},
+                {"FELLOWSHIP 2026", "68 photos • 6 videos", "fellowship-2026-album"},
+                {"Giladan", "19 photos • 2 videos", "sandawa-album"},
+                {"Apo Adok Puroc", "2 photos", "apo-album"}
+        };
+        for (String[] album : albums) {
+            addNativeAlbumCard(page, album[0], album[1], album[2]);
+        }
+        return page;
     }
 
-    private void showNativeGalleryDownloads() {
+    private void openPastedGalleryLink(String value) {
+        String candidate = value.trim();
+        if (candidate.isEmpty()) {
+            galleryLinkStatus.setText("Paste a DASSL gallery link first.");
+            return;
+        }
+        if (!candidate.matches("(?i)^https?://.*")) {
+            candidate = "https://" + candidate;
+        }
+        Uri uri;
+        try {
+            uri = Uri.parse(candidate);
+        } catch (IllegalArgumentException exception) {
+            galleryLinkStatus.setText("That link is not valid.");
+            return;
+        }
+        if (!"https".equalsIgnoreCase(uri.getScheme())
+                || !"dasslweb.vercel.app".equalsIgnoreCase(uri.getHost())) {
+            galleryLinkStatus.setText("Use an HTTPS link from dasslweb.vercel.app.");
+            return;
+        }
+
+        String fragment = uri.getFragment();
+        if (fragment != null) {
+            String albumName = galleryAlbumName(fragment);
+            if (albumName != null) {
+                showNativeAlbumGallery(albumName, fragment);
+                return;
+            }
+        }
+
+        String path = uri.getPath();
+        if (path == null || !(path.startsWith("/images/") || path.startsWith("/assets/"))) {
+            galleryLinkStatus.setText("Paste an album link or a direct photo/video file link.");
+            return;
+        }
+        String lowercasePath = path.toLowerCase(java.util.Locale.ROOT);
+        boolean video = lowercasePath.endsWith(".mp4");
+        boolean image = lowercasePath.endsWith(".jpg")
+                || lowercasePath.endsWith(".jpeg")
+                || lowercasePath.endsWith(".png")
+                || lowercasePath.endsWith(".webp");
+        if (!video && !image) {
+            galleryLinkStatus.setText("That link is not a supported photo or video file.");
+            return;
+        }
+        showPastedGalleryMedia(new GalleryMedia(uri.toString(), video));
+    }
+
+    private String galleryAlbumName(String albumId) {
+        switch (albumId) {
+            case "youthcamp-album":
+                return "Youthcamp";
+            case "fellowship-album":
+                return "Fellowship";
+            case "fellowship-2026-album":
+                return "FELLOWSHIP 2026";
+            case "sandawa-album":
+                return "Giladan";
+            case "apo-album":
+                return "Apo Adok Puroc";
+            default:
+                return null;
+        }
+    }
+
+    private void showPastedGalleryMedia(GalleryMedia media) {
         releaseHeroVideo();
         destroyBrowser();
-        currentPage = "Gallery Downloads";
+        currentPage = "Pasted Gallery Media";
+        pageContainer.removeAllViews();
+        pageContainer.addView(createHeader());
+        ScrollView scrollView = new ScrollView(this);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(20), dp(24), dp(20), dp(40));
+        content.setBackgroundColor(DARK);
+        Button backToGallery = new Button(this);
+        backToGallery.setText("Back to Gallery");
+        backToGallery.setTextColor(WHITE);
+        backToGallery.setAllCaps(true);
+        backToGallery.setBackground(createGhostDrawable());
+        backToGallery.setOnClickListener(view -> showPage("Gallery"));
+        content.addView(backToGallery, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(48)
+        ));
+        addText(content, media.video ? "Gallery video" : "Gallery photo", 26, WHITE, Gravity.START);
+        nativeGalleryStatus = new TextView(this);
+        nativeGalleryStatus.setText("Use Download to save this file to Android Downloads.");
+        nativeGalleryStatus.setTextColor(MUTED);
+        content.addView(nativeGalleryStatus);
+        addNativeGalleryMedia(content, media, 1);
+        scrollView.addView(content);
+        pageContainer.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1
+        ));
+    }
+
+    private void addNativeAlbumCard(LinearLayout parent, String title, String details, String albumId) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setBackground(createRoundedDrawable(CARD, Color.rgb(53, 66, 75), dp(14)));
+        card.addView(createText(title, 15, WHITE, Gravity.START, true));
+        TextView description = createText(details + " • Tap to view and download", 12, LIGHT_TEAL, Gravity.START, false);
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        descriptionParams.setMargins(0, dp(5), 0, 0);
+        card.addView(description, descriptionParams);
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        cardParams.setMargins(0, dp(8), 0, 0);
+        parent.addView(card, cardParams);
+        card.setContentDescription(title + ". " + details + ". Tap to view and download.");
+        card.setOnClickListener(view -> showNativeAlbumGallery(title, albumId));
+    }
+
+    private void showNativeAlbumGallery(String albumName, String albumId) {
+        releaseHeroVideo();
+        destroyBrowser();
+        currentPage = "Gallery Album";
         pageContainer.removeAllViews();
         pageContainer.addView(createHeader());
         ScrollView scrollView = new ScrollView(this);
@@ -877,8 +1014,30 @@ public class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(20), dp(28), dp(20), dp(40));
         content.setBackgroundColor(DARK);
-        addText(content, "Gallery Downloads", 30, WHITE, Gravity.START);
-        addText(content, "Every gallery photo has its own download button.", 13, LIGHT_TEAL, Gravity.START);
+        Button backToAlbums = new Button(this);
+        backToAlbums.setText("Back to albums");
+        backToAlbums.setTextColor(WHITE);
+        backToAlbums.setAllCaps(true);
+        backToAlbums.setTextSize(12);
+        backToAlbums.setBackground(createGhostDrawable());
+        backToAlbums.setOnClickListener(view -> showPage("Gallery"));
+        content.addView(backToAlbums, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(48)
+        ));
+        addText(content, albumName, 30, WHITE, Gravity.START);
+        addText(content, "View each photo or play each video. Download individual files or the entire album.", 13, LIGHT_TEAL, Gravity.START);
+        Button downloadAlbum = new Button(this);
+        downloadAlbum.setText("Download all " + albumName + " media");
+        downloadAlbum.setTextColor(WHITE);
+        downloadAlbum.setAllCaps(true);
+        downloadAlbum.setTextSize(12);
+        downloadAlbum.setBackground(createGhostDrawable());
+        downloadAlbum.setOnClickListener(view -> downloadAlbumMedia(albumName, albumId));
+        content.addView(downloadAlbum, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(52)
+        ));
         nativeGalleryStatus = new TextView(this);
         nativeGalleryStatus.setText("Loading gallery photos…");
         nativeGalleryStatus.setTextColor(MUTED);
@@ -894,17 +1053,18 @@ public class MainActivity extends Activity {
                 0,
                 1
         ));
-        loadNativeGalleryPhotos(content);
+        loadNativeGalleryPhotos(content, albumName, albumId);
     }
 
-    private void loadNativeGalleryPhotos(LinearLayout content) {
+    private void loadNativeGalleryPhotos(LinearLayout content, String albumName, String albumId) {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
-                List<String> photoUrls = fetchGalleryPhotoUrls();
+                List<GalleryMedia> mediaItems = fetchGalleryMedia(albumId);
                 runOnUiThread(() -> {
-                    nativeGalleryStatus.setText(photoUrls.size() + " gallery photos found.");
-                    for (int index = 0; index < photoUrls.size(); index += 1) {
-                        addNativeGalleryPhoto(content, photoUrls.get(index), index + 1);
+                    nativeGalleryStatus.setText(mediaItems.size() + " photos and videos found.");
+                    if (mediaItems.isEmpty()) return;
+                    for (int index = 0; index < mediaItems.size(); index += 1) {
+                        addNativeGalleryMedia(content, mediaItems.get(index), index + 1);
                     }
                 });
             } catch (Exception exception) {
@@ -915,7 +1075,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void addNativeGalleryPhoto(LinearLayout parent, String url, int index) {
+    private void addNativeGalleryMedia(LinearLayout parent, GalleryMedia media, int index) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -927,124 +1087,166 @@ public class MainActivity extends Activity {
         cardParams.setMargins(dp(20), dp(6), dp(20), dp(10));
         parent.addView(card, cardParams);
 
-        ImageView image = new ImageView(this);
-        image.setAdjustViewBounds(true);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackgroundColor(CHARCOAL);
-        card.addView(image, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(220)
-        ));
-        addText(card, "Gallery photo " + index, 15, WHITE, Gravity.START);
+        String mediaType = media.video ? "video" : "photo";
+        if (media.video) {
+            Button playVideo = new Button(this);
+            playVideo.setText("Play video " + index);
+            playVideo.setTextColor(WHITE);
+            playVideo.setAllCaps(true);
+            playVideo.setBackground(createGhostDrawable());
+            playVideo.setOnClickListener(view -> showGalleryVideo(media.url, index));
+            card.addView(playVideo, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(52)
+            ));
+        } else {
+            ImageView image = new ImageView(this);
+            image.setAdjustViewBounds(true);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setBackgroundColor(CHARCOAL);
+            image.setContentDescription("Gallery photo " + index + ". Tap to view.");
+            card.addView(image, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(220)
+            ));
+            image.setOnClickListener(view -> showGalleryPhoto(image, media.url, index));
+            loadGalleryImage(image, media.url, index);
+        }
+        addText(card, "Gallery " + mediaType + " " + index, 15, WHITE, Gravity.START);
         Button download = new Button(this);
-        download.setText("Download photo " + index);
+        download.setText("Download " + mediaType + " " + index);
         download.setTextColor(WHITE);
         download.setAllCaps(true);
         download.setTextSize(12);
         download.setBackground(createGhostDrawable());
-        download.setOnClickListener(view -> queueSingleGalleryPhoto(url, index));
+        download.setOnClickListener(view -> queueSingleGalleryMedia(media, index));
         card.addView(download, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(52)
         ));
+    }
 
+    private void loadGalleryImage(ImageView image, String url, int index) {
         imageExecutor.execute(() -> {
             try {
                 HttpURLConnection connection =
                         (HttpURLConnection) new URL(url).openConnection();
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
-                Bitmap bitmap = BitmapFactory.decodeStream(connection.getInputStream());
-                connection.disconnect();
+                Bitmap bitmap;
+                try (InputStream input = connection.getInputStream()) {
+                    bitmap = BitmapFactory.decodeStream(input);
+                } finally {
+                    connection.disconnect();
+                }
+                if (bitmap == null) {
+                    throw new IOException("Could not decode gallery photo " + index);
+                }
                 runOnUiThread(() -> image.setImageBitmap(bitmap));
-            } catch (Exception ignored) {
+            } catch (Exception exception) {
+                android.util.Log.e("DASSL", "Could not load gallery photo " + index, exception);
                 runOnUiThread(() -> image.setContentDescription("Photo could not load."));
             }
         });
     }
 
-    private void queueSingleGalleryPhoto(String url, int index) {
+    private void showGalleryPhoto(ImageView thumbnail, String url, int index) {
+        ImageView photo = new ImageView(this);
+        photo.setImageDrawable(thumbnail.getDrawable());
+        photo.setAdjustViewBounds(true);
+        photo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        photo.setBackgroundColor(DARK);
+        photo.setContentDescription("Gallery photo " + index);
+        photo.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(480)
+        ));
+        new AlertDialog.Builder(this)
+                .setTitle("Gallery photo " + index)
+                .setView(photo)
+                .setPositiveButton("Download", (dialog, which) ->
+                        queueSingleGalleryMedia(new GalleryMedia(url, false), index))
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void showGalleryVideo(String url, int index) {
+        VideoView video = new VideoView(this);
+        MediaController controls = new MediaController(this);
+        controls.setAnchorView(video);
+        video.setMediaController(controls);
+        video.setOnPreparedListener(player -> controls.show());
+        video.setVideoURI(Uri.parse(url));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Gallery video " + index)
+                .setView(video)
+                .setPositiveButton("Download", (ignored, which) ->
+                        queueSingleGalleryMedia(new GalleryMedia(url, true), index))
+                .setNegativeButton("Close", null)
+                .create();
+        dialog.setOnDismissListener(ignored -> video.stopPlayback());
+        dialog.show();
+    }
+
+    private void queueSingleGalleryMedia(GalleryMedia media, int index) {
         DownloadManager downloadManager =
                 (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-        request.setTitle("DASSL Gallery Photo " + index);
-        request.setDescription("DASSL Church gallery photo");
+        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(media.url));
+        String mediaType = media.video ? "Video" : "Photo";
+        request.setTitle("DASSL Gallery " + mediaType + " " + index);
+        request.setDescription("DASSL Church gallery " + mediaType.toLowerCase(java.util.Locale.ROOT));
         request.setNotificationVisibility(
                 DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
         );
         request.setDestinationInExternalPublicDir(
                 Environment.DIRECTORY_DOWNLOADS,
-                makeDownloadFileName(url, index)
+                makeDownloadFileName(media.url, index)
         );
         downloadManager.enqueue(request);
-        nativeGalleryStatus.setText("Queued photo " + index + " to Android Downloads.");
+        nativeGalleryStatus.setText("Queued " + mediaType.toLowerCase(java.util.Locale.ROOT)
+                + " " + index + " to Android Downloads.");
     }
 
-    private void addGalleryDownloadButton(LinearLayout parent) {
-        Button downloadAll = new Button(this);
-        downloadAll.setText("Download all gallery photos");
-        downloadAll.setTextColor(WHITE);
-        downloadAll.setAllCaps(true);
-        downloadAll.setTextSize(12);
-        downloadAll.setBackground(createGhostDrawable());
-        downloadAll.setOnClickListener(view -> downloadAllGalleryPhotos());
-        LinearLayout.LayoutParams downloadParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(52)
-        );
-        downloadParams.setMargins(dp(20), dp(12), dp(20), dp(8));
-        parent.addView(downloadAll, downloadParams);
-        galleryDownloadStatus = new TextView(this);
-        galleryDownloadStatus.setText("Downloads save to Android Downloads.");
-        galleryDownloadStatus.setTextColor(MUTED);
-        galleryDownloadStatus.setTextSize(13);
-        galleryDownloadStatus.setGravity(Gravity.CENTER);
-        galleryDownloadStatus.setPadding(dp(20), dp(6), dp(20), dp(12));
-        parent.addView(galleryDownloadStatus);
-    }
-
-    private void downloadAllGalleryPhotos() {
-        galleryDownloadStatus.setText("Reading gallery photos…");
+    private void downloadAlbumMedia(String albumName, String albumId) {
+        nativeGalleryStatus.setText("Loading " + albumName + " photos and videos…");
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
-                List<String> photoUrls = fetchGalleryPhotoUrls();
-                if (photoUrls.isEmpty()) {
-                    runOnUiThread(() -> galleryDownloadStatus.setText("No gallery photos found."));
+                List<GalleryMedia> mediaItems = fetchGalleryMedia(albumId);
+                if (mediaItems.isEmpty()) {
+                    runOnUiThread(() -> nativeGalleryStatus.setText("No photos or videos found in " + albumName + "."));
                     return;
                 }
                 DownloadManager downloadManager =
                         (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                int queued = 0;
-                for (int index = 0; index < photoUrls.size(); index += 1) {
-                    String photoUrl = photoUrls.get(index);
-                    String fileName = makeDownloadFileName(photoUrl, index + 1);
+                for (int index = 0; index < mediaItems.size(); index += 1) {
+                    GalleryMedia media = mediaItems.get(index);
                     DownloadManager.Request request =
-                            new DownloadManager.Request(Uri.parse(photoUrl));
-                    request.setTitle("DASSL Gallery Photo " + (index + 1));
-                    request.setDescription("DASSL Church gallery photo");
+                            new DownloadManager.Request(Uri.parse(media.url));
+                    request.setTitle(albumName + " " + (media.video ? "video " : "photo ") + (index + 1));
+                    request.setDescription("DASSL Church album media");
                     request.setNotificationVisibility(
                             DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                     );
                     request.setDestinationInExternalPublicDir(
                             Environment.DIRECTORY_DOWNLOADS,
-                            fileName
+                            makeDownloadFileName(media.url, index + 1)
                     );
                     downloadManager.enqueue(request);
-                    queued += 1;
                 }
-                int finalQueued = queued;
-                runOnUiThread(() -> galleryDownloadStatus.setText(
-                        "Queued " + finalQueued + " gallery photos to Android Downloads."
+                runOnUiThread(() -> nativeGalleryStatus.setText(
+                        "Queued " + mediaItems.size() + " " + albumName
+                                + " photos and videos to Android Downloads."
                 ));
             } catch (Exception exception) {
-                runOnUiThread(() -> galleryDownloadStatus.setText(
-                        "Download failed. Check your internet connection and try again."
+                android.util.Log.e("DASSL", "Could not download album " + albumName, exception);
+                runOnUiThread(() -> nativeGalleryStatus.setText(
+                        "Could not load " + albumName + " photos. Check your internet connection."
                 ));
             }
         });
     }
 
-    private List<String> fetchGalleryPhotoUrls() throws Exception {
+    private List<GalleryMedia> fetchGalleryMedia(String albumId) throws Exception {
         HttpURLConnection connection =
                 (HttpURLConnection) new URL(GALLERY_URL).openConnection();
         connection.setConnectTimeout(15000);
@@ -1062,17 +1264,31 @@ public class MainActivity extends Activity {
         reader.close();
         connection.disconnect();
 
-        Pattern pattern = Pattern.compile("data-full=\"([^\"]+)\"");
-        Matcher matcher = pattern.matcher(html.toString());
-        HashSet<String> unique = new HashSet<>();
-        List<String> urls = new ArrayList<>();
-        while (matcher.find()) {
-            String path = matcher.group(1).replace("&amp;", "&");
-            if (path.matches("(?i)/?images/gallery/[^/]+\\.(jpe?g|png|webp)")) continue;
-            String url = new URL(new URL(LIVE_SITE), path).toString();
-            if (unique.add(url)) urls.add(url);
+        String galleryHtml = html.toString();
+        if (albumId != null) {
+            Pattern sectionPattern = Pattern.compile(
+                    "<section[^>]*id=[\"']" + Pattern.quote(albumId) + "[\"'][^>]*>(.*?)</section>",
+                    Pattern.CASE_INSENSITIVE | Pattern.DOTALL
+            );
+            Matcher sectionMatcher = sectionPattern.matcher(galleryHtml);
+            if (!sectionMatcher.find()) {
+                throw new IOException("Gallery album not found: " + albumId);
+            }
+            galleryHtml = sectionMatcher.group(1);
         }
-        return urls;
+
+        Pattern pattern = Pattern.compile("data-(full|video)=[\"']([^\"']+)[\"']");
+        Matcher matcher = pattern.matcher(galleryHtml);
+        HashSet<String> unique = new HashSet<>();
+        List<GalleryMedia> mediaItems = new ArrayList<>();
+        while (matcher.find()) {
+            String path = matcher.group(2).replace("&amp;", "&");
+            String url = new URL(new URL(LIVE_SITE), path).toString();
+            if (unique.add(url)) {
+                mediaItems.add(new GalleryMedia(url, "video".equals(matcher.group(1))));
+            }
+        }
+        return mediaItems;
     }
 
     private String makeDownloadFileName(String url, int index) {
@@ -1167,59 +1383,6 @@ public class MainActivity extends Activity {
             grid.addView(button, params);
         }
         parent.addView(grid);
-    }
-
-    private void addRouteMapLinkGrid(LinearLayout parent) {
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setPadding(dp(20), 0, dp(20), dp(24));
-        String[][] links = {
-                {"Ambanza 1 ↔ 2 map", "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&daddr=6.977876694039686%2C125.38909844312654&output=embed"},
-                {"Ambanza 1 ↔ 3 map", "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&daddr=6.973745392861361%2C125.38316990560031&output=embed"},
-                {"Ambanza 1 ↔ 4 map", "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&daddr=6.959235037051937%2C125.39370456603127&output=embed"},
-                {"Ambanza 1 ↔ 5 map", "https://maps.google.com/maps?saddr=6.919056578428789%2C125.42591531752493&daddr=6.958158549716391%2C125.34707810564069&output=embed"},
-                {"Ambanza 2 ↔ 3 map", "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&daddr=6.973730170620579%2C125.3831716091618&output=embed"},
-                {"Ambanza 2 ↔ 4 map", "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&daddr=6.9592393175917495%2C125.3937303887705&output=embed"},
-                {"Ambanza 2 ↔ 5 map", "https://maps.google.com/maps?saddr=6.977874323105057%2C125.38908197554066&daddr=6.958144291083501%2C125.3471142876131&output=embed"},
-                {"Ambanza 3 ↔ 4 map", "https://maps.google.com/maps?saddr=6.973732811422511%2C125.3831567297643&daddr=6.959242204365451%2C125.39372683842059&output=embed"},
-                {"Ambanza 3 ↔ 5 map", "https://maps.google.com/maps?saddr=6.973732811422511%2C125.3831567297643&daddr=6.958144291083501%2C125.3471142876131&output=embed"},
-                {"Ambanza 4 ↔ 5 map", "https://maps.google.com/maps?saddr=6.9592368794693416%2C125.39375097830249&daddr=6.958164782579593%2C125.34708582069076&output=embed"}
-        };
-        addMapLinkButtons(grid, links);
-        parent.addView(grid);
-    }
-
-    private void addChurchMapLinkGrid(LinearLayout parent) {
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setPadding(dp(20), 0, dp(20), dp(24));
-        String[][] links = {
-                {"Ambanza 1 location", "https://maps.google.com/maps?q=6.919026%2C125.425918&z=16&output=embed"},
-                {"Ambanza 2 location", "https://maps.google.com/maps?q=6.977873%2C125.389106&z=16&output=embed"},
-                {"Ambanza 3 location", "https://maps.google.com/maps?q=6.973775%2C125.3831793&z=16&output=embed"},
-                {"Ambanza 4 location", "https://maps.google.com/maps?q=6.959238%2C125.393731&z=16&output=embed"},
-                {"Ambanza 5 location", "https://maps.google.com/maps?q=6.9580878%2C125.3471006&z=16&output=embed"}
-        };
-        addMapLinkButtons(grid, links);
-        parent.addView(grid);
-    }
-
-    private void addMapLinkButtons(LinearLayout grid, String[][] links) {
-        for (String[] link : links) {
-            Button button = new Button(this);
-            button.setText(link[0]);
-            button.setTextColor(WHITE);
-            button.setAllCaps(true);
-            button.setTextSize(12);
-            button.setBackground(createGhostDrawable());
-            button.setOnClickListener(view -> openUrl(link[1], link[0]));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(52)
-            );
-            params.setMargins(0, 0, 0, dp(8));
-            grid.addView(button, params);
-        }
     }
 
     private void openOnlinePage(String page) {
@@ -1492,6 +1655,10 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if ("Browser".equals(currentPage) && browserWebView != null && browserWebView.canGoBack()) {
             browserWebView.goBack();
+            return;
+        }
+        if ("Gallery Album".equals(currentPage)) {
+            showPage("Gallery");
             return;
         }
         if (!"Home".equals(currentPage)) {
