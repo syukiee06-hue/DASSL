@@ -38,11 +38,10 @@
       ]
     }
   ],
-  "redirects": [
+  "rewrites": [
     {
-      "source": "/index.html",
-      "destination": "/",
-      "permanent": true
+      "source": "/",
+      "destination": "/home.html"
     }
   ]
 }

@@ -474,8 +474,8 @@ public class MainActivity extends Activity {
         addText(page, localDate(), 13, MUTED, Gravity.CENTER);
 
         addHomeSectionHeader(page, "WELCOME", null, null);
-        addCard(page, "Anna Man Langun Kag Kanda Kataluwan",
-                "Asta Anna langun Kani Kalometan Pag Duwa-Duwa. Asal To Langun Kag Kangen Ka Manama Na Sabbad Butang Para Kanne Kato Ak Niko Kadigaran.");
+        addText(page, "Anna Man Langun Kag Kanda Kataluwan, Asta Anna langun Kani Kalometan Pag Duwa-Duwa. Asal To Langun Kag Kangen Ka Manama Na Sabbad Butang Para Kanne Kato Ak Niko Kadigaran.",
+                14, MUTED, Gravity.START);
         return page;
     }
 
