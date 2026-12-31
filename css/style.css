@@ -965,6 +965,12 @@ a {
 a:hover {
   color: #96d0dc !important;
 }
+.sec-registration-field {
+  border: 1px solid #465055;
+  background: #1d2428;
+}
+.sec-registration-field dt { color: #bdc6c9 !important; }
+.sec-registration-field dd { color: #fff !important; }
 button, .button, .button-small, .button-gold, .button-outline,
 .filter-button, .maps-route-button, .code-tab {
   color: #fff !important;
