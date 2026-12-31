@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
-const _websiteHost = 'dasslweb.vercel.app';
+const _websiteHost = 'dasslweb.org';
 final _websiteUri = Uri.https(_websiteHost);
 
 void main() {
