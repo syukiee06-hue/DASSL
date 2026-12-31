@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
       greeting.className = "new-year-greeting";
       greeting.setAttribute("role", "status");
       greeting.setAttribute("aria-live", "polite");
-      greeting.innerHTML = "<span>Happy New Year</span><strong>Madigar Manto Tuig</strong>";
+      greeting.innerHTML = "<span>Happy New Year</span><strong>Kadayawan ki kani manto am'me</strong>";
       document.body.append(greeting);
       window.setTimeout(() => greeting.remove(), 4000);
     }
