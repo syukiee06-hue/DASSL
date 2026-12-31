@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   const currentUrl = new URL(window.location.href);
   const pageFilename = currentUrl.pathname.split("/").pop() || "index.html";
-  const isHomePage = currentUrl.pathname === "/" || pageFilename === "index.html" || pageFilename === "home.html";
+  const isHomePage = currentUrl.pathname === "/" || currentUrl.pathname === "/homepage" || pageFilename === "index.html" || pageFilename === "home.html";
   if (isHomePage) {
     const manilaDate = Object.fromEntries(new Intl.DateTimeFormat("en", {
       timeZone: "Asia/Manila",
@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetUrl = new URL(link.href, currentUrl);
     if (targetUrl.origin !== currentUrl.origin) return;
     const targetPage = targetUrl.pathname.split("/").pop() || "index.html";
-    const isHomeTarget = targetUrl.pathname === "/" || targetPage === "index.html" || targetPage === "home.html";
+    const isHomeTarget = targetUrl.pathname === "/" || targetUrl.pathname === "/homepage" || targetPage === "index.html" || targetPage === "home.html";
 
     if (isHomeTarget) {
       targetUrl.search = "";
