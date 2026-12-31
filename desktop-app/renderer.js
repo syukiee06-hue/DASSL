@@ -10,7 +10,7 @@ const toast = document.querySelector("#toast");
 const pageNames = {
   dashboard: "Home Dashboard",
   watch: "Live Worship & Watch",
-  churches: "Our Churches & Maps",
+  churches: "Churches & Location",
   media: "Media & Albums",
   chat: "DASSLChat Community",
   sites: "Apps & Sites",
@@ -43,9 +43,9 @@ const destinations = {
   prayer: "https://dasslmchat.vercel.app/"
 };
 const quickActions = [
-  { title: "Our Churches", detail: "Find a local gathering", icon: "⌖", page: "churches" },
+  { title: "Churches & Location", detail: "Find a local gathering", icon: "⌖", page: "churches" },
   { title: "DASSLChat", detail: "Connect with the community", icon: "◌", open: "chat" },
-  { title: "Events & Maps", detail: "Explore church locations", icon: "⌘", page: "churches" },
+  { title: "Routes", detail: "Explore church routes", icon: "⌘", page: "churches" },
   { title: "Fellowship 2026", detail: "Photos from our gathering", icon: "▧", open: "fellowship" },
   { title: "Prayer Requests", detail: "Share a prayer request", icon: "♡", open: "prayer" },
   { title: "Giladan Activities", detail: "Explore the photo gallery", icon: "⌁", open: "giladan" }
@@ -187,11 +187,11 @@ function watchPage() {
 
 function churchesPage() {
   const locations = [
-    ["01", "Ambanza 1", "Astorga Tubison (cemento)"],
-    ["02", "Ambanza 2", "Brgy. Sibulan – Igpit"],
-    ["03", "Ambanza 3", "Cavarisan"],
-    ["04", "Ambanza 4", "Landig 1"],
-    ["05", "DASSL Tudaya", "Davao Apo Sandawa Sarili Langis Church"]
+    ["01", "Ambanza 1", "ASTORGA TUBISON"],
+    ["02", "Ambanza 2", "SIBULAN IGPIT"],
+    ["03", "Ambanza 3", "CAVARIZAN"],
+    ["04", "Ambanza 4", "LANDIG 1"],
+    ["05", "Ambanza 5", "TUDAYA (LIVE-IN)"]
   ];
   return `
     <section class="content-grid">
@@ -205,8 +205,8 @@ function churchesPage() {
       <article class="page-card">
         <p class="kicker">EVENTS &amp; DIRECTIONS</p><h2>Find a gathering</h2>
         <p>Use the existing church locations and maps page for directions and local gathering details.</p>
-        <div class="notice-panel"><span aria-hidden="true">⌖</span><span><strong>Open the church map</strong><br>Location information is available from the church website. Online maps need an internet connection.</span></div>
-        <button class="primary-button space-top" type="button" data-open="maps">Open maps in the app <span aria-hidden="true">→</span></button>
+        <div class="notice-panel"><span aria-hidden="true">⌖</span><span><strong>Open church routes</strong><br>Location information is available from the church website. Online maps need an internet connection.</span></div>
+        <button class="primary-button space-top" type="button" data-open="maps">Open routes in the app <span aria-hidden="true">→</span></button>
       </article>
     </section>`;
 }

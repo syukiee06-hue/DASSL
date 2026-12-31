@@ -286,8 +286,8 @@ public class MainActivity extends Activity {
     private void showMenu(View anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
         popup.getMenu().add("Home");
-        popup.getMenu().add("Churches");
-        popup.getMenu().add("Maps");
+        popup.getMenu().add("Churches & Location");
+        popup.getMenu().add("Routes");
         popup.getMenu().add("Gallery");
         popup.getMenu().add("About");
         popup.getMenu().add("Featured");
@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
     }
 
     private void showSearchOptions() {
-        String[] pages = {"Home", "Churches", "Maps", "Gallery", "Featured", "Apps", "About", "Sites"};
+        String[] pages = {"Home", "Churches & Location", "Routes", "Gallery", "Featured", "Apps", "About", "Sites"};
         new AlertDialog.Builder(this)
                 .setTitle("Find a church page")
                 .setItems(pages, (dialog, index) -> {
@@ -545,9 +545,9 @@ public class MainActivity extends Activity {
 
     private void addQuickActionGrid(LinearLayout parent) {
         String[][] actions = {
-                {"Our Churches", "⌂"},
+                {"Churches & Location", "⌂"},
                 {"DASSLChat", "◌"},
-                {"Events & Maps", "⌖"},
+                {"Routes", "⌖"},
                 {"Fellowship 2026", "▧"},
                 {"Prayer Requests", "♡"},
                 {"Giladan Activities", "♧"}
@@ -592,14 +592,14 @@ public class MainActivity extends Activity {
 
     private void openQuickAction(String title) {
         switch (title) {
-            case "Our Churches":
-                openOnlinePage("Churches");
+            case "Churches & Location":
+                openOnlinePage("Churches & Location");
                 break;
             case "DASSLChat":
                 openUrl(CHAT_URL, "Open DASSLChat");
                 break;
-            case "Events & Maps":
-                openOnlinePage("Maps");
+            case "Routes":
+                openOnlinePage("Routes");
                 break;
             case "Fellowship 2026":
                 openUrl(GALLERY_URL + "#fellowship-2026-album", "FELLOWSHIP 2026 album");
@@ -814,20 +814,22 @@ public class MainActivity extends Activity {
     }
 
     private View createChurchesPage() {
-        LinearLayout page = pageBase("Our Churches");
-        addCard(page, "Ambanza 1", "Astorga Tubison (cemento)");
-        addCard(page, "Ambanza 2", "Sibulan - Igpit");
-        addCard(page, "Ambanza 4", "Landig 1");
-        addCard(page, "Davao Apo Sandawa Sarili Langis Church", "Tudaya");
+        LinearLayout page = pageBase("Churches & Location");
+        addCard(page, "Ambanza 1", "ASTORGA TUBISON");
+        addCard(page, "Ambanza 2", "SIBULAN IGPIT");
+        addCard(page, "Ambanza 3", "CAVARIZAN");
+        addCard(page, "Ambanza 4", "LANDIG 1");
+        addCard(page, "Ambanza 5", "TUDAYA (LIVE-IN)");
         return page;
     }
 
     private View createMapsPage() {
-        LinearLayout page = pageBase("Maps");
-        addCard(page, "Ambanza 1", "Astorga Tubison (cemento)");
-        addCard(page, "Ambanza 2", "Sibulan - Igpit");
-        addCard(page, "Ambanza 4", "Landig 1");
-        addCard(page, "Tudaya", "Davao Apo Sandawa Sarili Langis Church");
+        LinearLayout page = pageBase("Routes");
+        addCard(page, "Ambanza 1", "ASTORGA TUBISON");
+        addCard(page, "Ambanza 2", "SIBULAN IGPIT");
+        addCard(page, "Ambanza 3", "CAVARIZAN");
+        addCard(page, "Ambanza 4", "LANDIG 1");
+        addCard(page, "Ambanza 5", "TUDAYA (LIVE-IN)");
         return page;
     }
 
@@ -1366,7 +1368,7 @@ public class MainActivity extends Activity {
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setPadding(dp(20), 0, dp(20), dp(24));
-        String[] labels = {"Home", "Churches", "Maps", "Gallery", "About", "Featured", "Sites"};
+        String[] labels = {"Home", "Churches & Location", "Routes", "Gallery", "About", "Featured", "Sites"};
         for (String label : labels) {
             Button button = new Button(this);
             button.setText("Open online " + label);
@@ -1389,9 +1391,11 @@ public class MainActivity extends Activity {
         String url;
         switch (page) {
             case "Churches":
+            case "Churches & Location":
                 url = CHURCHES_URL;
                 break;
             case "Maps":
+            case "Routes":
                 url = MAPS_URL;
                 break;
             case "Gallery":
