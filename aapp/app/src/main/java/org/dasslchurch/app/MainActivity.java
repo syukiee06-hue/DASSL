@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     private static final int CARD = Color.rgb(33, 42, 50);
     private static final int WHITE = Color.rgb(245, 247, 247);
     private static final int MUTED = Color.rgb(189, 198, 201);
-    private static final String LIVE_SITE = "https://dasslweb.org/";
+    private static final String LIVE_SITE = "https://dasslweb.vercel.app/";
     private static final String WATCH_URL = "https://www.youtube.com/channel/UCbOjidYkZgdYnLj7vw2o54g";
     private static final String CHURCHES_URL = LIVE_SITE + "churches";
     private static final String MAPS_URL = LIVE_SITE + "maps";

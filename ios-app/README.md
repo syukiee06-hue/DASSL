@@ -1,7 +1,7 @@
 # DASSL Church Flutter app
 
 The Flutter app displays the DASSL website in a WebView. HTTPS navigation within
-`dasslweb.org` stays in the app; other HTTP(S) links open externally.
+`dasslweb.vercel.app` stays in the app; other HTTP(S) links open externally.
 Loading failures show a retry action.
 
 ## Set up and build for iOS
