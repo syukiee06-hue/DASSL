@@ -539,7 +539,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        params.setMargins(0, dp(10), 0, dp(4));
+        params.setMargins(dp(20), dp(10), dp(20), dp(4));
         parent.addView(heading, params);
     }
 
