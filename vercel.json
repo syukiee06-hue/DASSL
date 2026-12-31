@@ -37,18 +37,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/homepage",
-      "destination": "/home.html"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/homepage",
-      "permanent": false
-    }
   ]
 }
